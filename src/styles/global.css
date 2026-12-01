@@ -265,6 +265,12 @@ textarea {
   width: 100%;
   height: 100%;
 }
+/* Camada escura por cima da foto do topo, mais forte à esquerda, onde ficam os títulos */
+.hero-escurecer {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(14, 42, 82, 0.70) 0%, rgba(14, 42, 82, 0.40) 55%, rgba(14, 42, 82, 0.10) 100%);
+}
 .hero-interno {
   position: relative;
   z-index: 1;
