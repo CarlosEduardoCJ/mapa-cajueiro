@@ -130,7 +130,7 @@ function Topo({ banner, mapaImagem, linkWa }) {
       <div className="hero-interno">
         <div className="hero-texto">
           <p className="hero-descubra">{t.heroDescubra}</p>
-          <h1 className="hero-titulo">Cajueiro da Praia</h1>
+          <h1 className="hero-titulo">cajueiro da Praia</h1>
           <p className="hero-frase">{traducao?.subtitulo || t.heroFrase}</p>
           <div className="hero-botoes">
             <Link to={caminho('/mapa')} className="btn btn-amarelo" style={{ minHeight: 64, padding: '0 34px', fontSize: 20, boxShadow: '0 8px 20px rgba(0,0,0,.25)' }}>
