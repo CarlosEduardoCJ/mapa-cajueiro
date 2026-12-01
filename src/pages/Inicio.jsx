@@ -130,8 +130,10 @@ function Topo({ banner, linkWa }) {
       )}
       <div className="hero-interno">
         <div className="hero-texto">
-          <p className="hero-descubra">{t.heroDescubra}</p>
-          <h1 className="hero-titulo">cajueiro da Praia</h1>
+          {/* TESTE: logo completa no lugar do título escrito. O texto alternativo mantém o título para o Google e leitores de tela */}
+          <h1 className="hero-logo-titulo">
+            <img src="/imagens/logo-grande.webp" alt="Descubra Cajueiro da Praia" className="hero-logo" width="1200" height="860" />
+          </h1>
           <p className="hero-frase">{traducao?.subtitulo || t.heroFrase}</p>
           <div className="hero-botoes">
             <Link to={caminho('/mapa')} className="btn btn-amarelo" style={{ minHeight: 64, padding: '0 34px', fontSize: 20, boxShadow: '0 8px 20px rgba(0,0,0,.25)' }}>
