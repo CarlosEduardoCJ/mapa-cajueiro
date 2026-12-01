@@ -314,6 +314,10 @@ textarea {
 .hero-logo-titulo {
   margin: 0;
   line-height: 0;
+  /* ocupa a largura da coluna e centraliza a logo, alinhada com a frase e os botões */
+  width: 100%;
+  display: flex;
+  justify-content: center;
 }
 .hero-logo {
   display: block;
