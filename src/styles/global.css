@@ -310,6 +310,19 @@ textarea {
   text-shadow: 5px 5px 0 #fff, -5px 5px 0 #fff, 5px -5px 0 #fff, -5px -5px 0 #fff,
     0 6px 0 #fff, 0 -6px 0 #fff, 6px 0 0 #fff, -6px 0 0 #fff, 0 14px 24px rgba(0, 0, 0, 0.3);
 }
+/* TESTE: logo completa no topo da página inicial */
+.hero-logo-titulo {
+  margin: 0;
+  line-height: 0;
+}
+.hero-logo {
+  display: block;
+  width: min(100%, 620px);
+  height: auto;
+  /* contorno branco suave para a logo aparecer bem sobre a foto escura */
+  filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 0 6px rgba(255, 255, 255, 0.85))
+    drop-shadow(0 10px 22px rgba(0, 0, 0, 0.35));
+}
 .hero-frase {
   margin: 18px 0 0;
   font-size: clamp(19px, 2vw, 26px);
