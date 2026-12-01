@@ -265,6 +265,12 @@ textarea {
   width: 100%;
   height: 100%;
 }
+/* Camada escura por cima da foto do topo, mais forte à esquerda, onde ficam os títulos */
+.hero-escurecer {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(14, 42, 82, 0.70) 0%, rgba(14, 42, 82, 0.40) 55%, rgba(14, 42, 82, 0.10) 100%);
+}
 .hero-interno {
   position: relative;
   z-index: 1;
@@ -288,7 +294,8 @@ textarea {
 }
 .hero-descubra {
   margin: 0;
-  font: 400 clamp(64px, 8vw, 112px) / 1 Damion, cursive;
+  /* mesma família de letra do "Descubra" da logo */
+  font: 700 clamp(64px, 8vw, 112px) / 1 'Dancing Script', cursive;
   color: var(--azul);
   text-shadow: 3px 3px 0 #fff, -3px 3px 0 #fff, 3px -3px 0 #fff, -3px -3px 0 #fff,
     0 3px 0 #fff, 0 -3px 0 #fff, 3px 0 0 #fff, -3px 0 0 #fff, 0 8px 18px rgba(0, 0, 0, 0.25);
@@ -297,7 +304,8 @@ textarea {
   margin: 0;
   max-width: 100%;
   /* no máximo 2 linhas: no computador cabe em uma; no celular quebra em duas */
-  font: 400 clamp(44px, 5.2vw, 88px) / 1.05 'Lily Script One', cursive;
+  /* letra grossa e arredondada, como "cajueiro da Praia" na logo */
+  font: 800 clamp(44px, 5.2vw, 88px) / 1 'Baloo 2', 'Nunito', sans-serif;
   color: var(--azul-escuro);
   text-shadow: 5px 5px 0 #fff, -5px 5px 0 #fff, 5px -5px 0 #fff, -5px -5px 0 #fff,
     0 6px 0 #fff, 0 -6px 0 #fff, 6px 0 0 #fff, -6px 0 0 #fff, 0 14px 24px rgba(0, 0, 0, 0.3);
@@ -338,6 +346,9 @@ textarea {
   display: block;
   width: 100%;
   height: auto;
+  aspect-ratio: 3 / 2; /* mantém o tamanho do cartão; mostra a parte de cima (praia e centro) */
+  object-fit: cover;
+  object-position: center 30%;
   border-radius: 20px;
 }
 

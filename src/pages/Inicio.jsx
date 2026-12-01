@@ -102,7 +102,7 @@ export default function Inicio() {
 
   return (
     <>
-      {visivel('banner') ? <Topo banner={dados?.banner} mapaImagem={dados?.mapa?.imagem_path} linkWa={linkWa} /> : null}
+      {visivel('banner') ? <Topo banner={dados?.banner} linkWa={linkWa} /> : null}
       {dados
         ? dados.secoes
             .filter((s) => s.chave !== 'banner' && s.visivel !== false)
@@ -114,11 +114,12 @@ export default function Inicio() {
 }
 
 // Topo com a imagem do banner (ou o desenho do pôr do sol) e os botões principais
-function Topo({ banner, mapaImagem, linkWa }) {
+function Topo({ banner, linkWa }) {
   const { lang, t, caminho } = useIdioma();
   const { traducao } = escolherIdioma(banner?.banners_traducoes, lang, 'titulo');
   const fotoBanner = banner?.imagem_path ? urlImagem(banner.imagem_path) : '';
-  const imagemMapa = mapaImagem ? urlImagem(mapaImagem) : '/demo/mapa.jpg';
+  // Desenho novo do mapa ilustrado (o mesmo dos tiles do Mapa da cidade)
+  const imagemMapa = '/imagens/mapa-ilustrado.webp';
 
   return (
     <section className="hero">
@@ -130,7 +131,7 @@ function Topo({ banner, mapaImagem, linkWa }) {
       <div className="hero-interno">
         <div className="hero-texto">
           <p className="hero-descubra">{t.heroDescubra}</p>
-          <h1 className="hero-titulo">Cajueiro da Praia</h1>
+          <h1 className="hero-titulo">cajueiro da Praia</h1>
           <p className="hero-frase">{traducao?.subtitulo || t.heroFrase}</p>
           <div className="hero-botoes">
             <Link to={caminho('/mapa')} className="btn btn-amarelo" style={{ minHeight: 64, padding: '0 34px', fontSize: 20, boxShadow: '0 8px 20px rgba(0,0,0,.25)' }}>
