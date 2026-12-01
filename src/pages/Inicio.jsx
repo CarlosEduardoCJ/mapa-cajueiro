@@ -102,7 +102,7 @@ export default function Inicio() {
 
   return (
     <>
-      {visivel('banner') ? <Topo banner={dados?.banner} mapaImagem={dados?.mapa?.imagem_path} linkWa={linkWa} /> : null}
+      {visivel('banner') ? <Topo banner={dados?.banner} linkWa={linkWa} /> : null}
       {dados
         ? dados.secoes
             .filter((s) => s.chave !== 'banner' && s.visivel !== false)
@@ -114,11 +114,12 @@ export default function Inicio() {
 }
 
 // Topo com a imagem do banner (ou o desenho do pôr do sol) e os botões principais
-function Topo({ banner, mapaImagem, linkWa }) {
+function Topo({ banner, linkWa }) {
   const { lang, t, caminho } = useIdioma();
   const { traducao } = escolherIdioma(banner?.banners_traducoes, lang, 'titulo');
   const fotoBanner = banner?.imagem_path ? urlImagem(banner.imagem_path) : '';
-  const imagemMapa = mapaImagem ? urlImagem(mapaImagem) : '/demo/mapa.jpg';
+  // Desenho novo do mapa ilustrado (o mesmo dos tiles do Mapa da cidade)
+  const imagemMapa = '/imagens/mapa-ilustrado.webp';
 
   return (
     <section className="hero">

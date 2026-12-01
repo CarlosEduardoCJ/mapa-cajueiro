@@ -346,6 +346,9 @@ textarea {
   display: block;
   width: 100%;
   height: auto;
+  aspect-ratio: 3 / 2; /* mantém o tamanho do cartão; mostra a parte de cima (praia e centro) */
+  object-fit: cover;
+  object-position: center 30%;
   border-radius: 20px;
 }
 
