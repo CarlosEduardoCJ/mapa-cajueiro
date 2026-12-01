@@ -294,7 +294,8 @@ textarea {
 }
 .hero-descubra {
   margin: 0;
-  font: 400 clamp(64px, 8vw, 112px) / 1 Damion, cursive;
+  /* mesma família de letra do "Descubra" da logo */
+  font: 700 clamp(64px, 8vw, 112px) / 1 'Dancing Script', cursive;
   color: var(--azul);
   text-shadow: 3px 3px 0 #fff, -3px 3px 0 #fff, 3px -3px 0 #fff, -3px -3px 0 #fff,
     0 3px 0 #fff, 0 -3px 0 #fff, 3px 0 0 #fff, -3px 0 0 #fff, 0 8px 18px rgba(0, 0, 0, 0.25);
@@ -303,7 +304,8 @@ textarea {
   margin: 0;
   max-width: 100%;
   /* no máximo 2 linhas: no computador cabe em uma; no celular quebra em duas */
-  font: 400 clamp(44px, 5.2vw, 88px) / 1.05 'Lily Script One', cursive;
+  /* letra grossa e arredondada, como "cajueiro da Praia" na logo */
+  font: 800 clamp(44px, 5.2vw, 88px) / 1 'Baloo 2', 'Nunito', sans-serif;
   color: var(--azul-escuro);
   text-shadow: 5px 5px 0 #fff, -5px 5px 0 #fff, 5px -5px 0 #fff, -5px -5px 0 #fff,
     0 6px 0 #fff, 0 -6px 0 #fff, 6px 0 0 #fff, -6px 0 0 #fff, 0 14px 24px rgba(0, 0, 0, 0.3);
