@@ -8,7 +8,9 @@
 //   x = lng / larguraUnidades        y = -lat / alturaUnidades
 import { useEffect, useState } from 'react';
 
-export const URL_TILES = '/mapa-tiles/{z}/{x}/{y}.webp';
+// O "?v=" muda quando o mapa é refeito: os tiles ficam guardados no navegador por 1 ano (vercel.json),
+// e a versão nova do meta.json faz o navegador buscar os tiles novos.
+export const URL_TILES = '/mapa-tiles/{z}/{x}/{y}.webp?v={versao}';
 export const URL_META = '/mapa-tiles/meta.json';
 export const COR_FUNDO_MAPA = '#298FD3';
 

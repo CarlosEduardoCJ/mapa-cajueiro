@@ -214,14 +214,19 @@ const MapaLeaflet = forwardRef(function MapaLeaflet(
         attributionControl={false}
         style={{ background: COR_FUNDO_MAPA }}
       >
+        {/* updateWhenZooming=false: só baixa os pedaços quando o zoom termina (não baixa níveis intermediários
+            durante a pinça). keepBuffer=4: guarda mais pedaços em volta da tela, então arrastar e voltar não baixa de novo. */}
         <TileLayer
           url={URL_TILES}
           minZoom={ZOOM_MINIMO}
           maxZoom={zoomMaximo(meta)}
           maxNativeZoom={zoomNativoMaximo(meta)}
           tileSize={Number(meta.tileSize) || 256}
+          versao={meta.versao ?? 1}
           noWrap
           bounds={limites}
+          updateWhenZooming={false}
+          keepBuffer={4}
         />
         <ControleDoMapa meta={meta} limites={limites} apiRef={apiRef} aoClicarNoMapa={aoClicarNoMapa} aoMudarZoom={setZoomado} />
         {marcadores.map((m) => (
