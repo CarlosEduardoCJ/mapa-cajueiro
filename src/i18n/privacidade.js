@@ -68,7 +68,7 @@ export const PRIVACIDADE = {
       {
         t: '7. Por quanto tempo guardamos',
         p: [
-          'Dados de estabelecimentos ficam no site enquanto estiverem publicados ou até o pedido de remoção. Contas da equipe são apagadas quando a pessoa deixa de administrar o site. Registros técnicos e de alterações são guardados pelo tempo necessário para a segurança do site.',
+          'Dados de estabelecimentos ficam no site enquanto estiverem publicados ou até o pedido de remoção. Contas da equipe são apagadas quando a pessoa deixa de administrar o site. O registro de alterações feitas pela equipe é apagado automaticamente após 12 meses. Os registros técnicos dos provedores seguem os prazos de cada um, pelo tempo necessário para a segurança do site.',
         ],
       },
       {
@@ -159,7 +159,7 @@ export const PRIVACIDADE = {
       {
         t: '7. How long we keep data',
         p: [
-          'Business information stays on the site while published or until removal is requested. Team accounts are deleted when the person stops managing the site. Technical and change records are kept for as long as needed for the site’s security.',
+          'Business information stays on the site while published or until removal is requested. Team accounts are deleted when the person stops managing the site. The record of changes made by the team is deleted automatically after 12 months. Technical records kept by the providers follow each provider’s own retention periods, for as long as needed for the site’s security.',
         ],
       },
       {
@@ -248,7 +248,7 @@ export const PRIVACIDADE = {
       {
         t: '7. Por cuánto tiempo guardamos',
         p: [
-          'Los datos de establecimientos permanecen en el sitio mientras estén publicados o hasta la solicitud de eliminación. Las cuentas del equipo se borran cuando la persona deja de administrar el sitio. Los registros técnicos y de cambios se guardan el tiempo necesario para la seguridad del sitio.',
+          'Los datos de establecimientos permanecen en el sitio mientras estén publicados o hasta la solicitud de eliminación. Las cuentas del equipo se borran cuando la persona deja de administrar el sitio. El registro de cambios hechos por el equipo se borra automáticamente después de 12 meses. Los registros técnicos de los proveedores siguen los plazos de cada uno, el tiempo necesario para la seguridad del sitio.',
         ],
       },
       {
