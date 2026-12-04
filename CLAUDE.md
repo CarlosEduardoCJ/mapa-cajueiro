@@ -127,8 +127,8 @@ O mapa público e o editor usam **Leaflet** (`react-leaflet`, `L.CRS.Simple`) co
 - Tiles em `public/mapa-tiles/{z}/{x}/{y}.webp` (512 px, zoom 0 a 7) e `public/mapa-tiles/meta.json` (tamanho em unidades, `tileSize`, `maxZoom`, `maxNativeZoom`, `versao`, `focoExtra`). O componente lê tudo do `meta.json` — não fixe esses valores no código.
 - O desenho é o **MAPA2** (cidade inteira), gerado em alta resolução (27.627 × 20.914 px). Ele **não** é enviado pelo painel: para mudar o desenho é preciso gerar os tiles de novo. Ao refazer os tiles, **aumente `versao` no `meta.json`** (os tiles ficam 1 ano em cache no navegador, ver `vercel.json`).
 - Se o desenho mudar de enquadramento, as posições `x`/`y` dos marcadores precisam ser convertidas (ou reposicionadas no editor).
-- Existe uma segunda versão, **deitada** (girada 90° no sentido horário), em `public/mapa-tiles-girado/` (`meta.json` com `"girado": true`). Ela é usada na **tela cheia com o celular em pé**, para o mapa ficar na horizontal sem girar o Leaflet por CSS (girar por CSS quebra arrasto e pinça). As conversões em `src/lib/tiles.js` giram as posições sozinhas; o banco guarda sempre x/y do mapa normal. **Ao refazer os tiles, refaça as duas versões.**
 - Tamanho dos logos no mapa público: com o mapa inteiro na tela são pontos pequenos (18 px) e crescem até 46 px ao aproximar (variável `--zr` no CSS).
+- Tela cheia: no computador e no Android usa a tela cheia do navegador (no Android tenta travar na horizontal). **No iPhone não gira** (decisão do responsável): o mapa cobre a tela em pé. Não girar o Leaflet por CSS (quebra arrasto e pinça).
 - A tabela `mapas` continua necessária: os marcadores pertencem ao mapa **ativo**, mesmo que a imagem dele não seja mais mostrada.
 
 Dois tipos de coordenada — **não confundir**:

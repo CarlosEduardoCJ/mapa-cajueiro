@@ -5,7 +5,7 @@ import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import { MapContainer, Marker, TileLayer, ZoomControl, useMap, useMapEvents } from 'react-leaflet';
-import { COR_FUNDO_MAPA, URL_TILES, URL_TILES_GIRADO, deLatLng, limitesDoMapa, paraLatLng } from '../lib/tiles.js';
+import { COR_FUNDO_MAPA, URL_TILES, deLatLng, limitesDoMapa, paraLatLng } from '../lib/tiles.js';
 import { inicial } from '../lib/utils.js';
 
 const ZOOM_MINIMO = 0;
@@ -122,19 +122,13 @@ function ControleDoMapa({ meta, limites, apiRef, aoClicarNoMapa, aoMudarZoom }) 
   // Ao montar: enquadra o mapa inteiro. Se o tamanho da área mudar (tela cheia, giro do celular), reajusta sem mover.
   useEffect(() => {
     map.invalidateSize({ animate: false });
-    if (meta.girado) {
-      // Mapa deitado (tela cheia com o celular em pé): começa PREENCHENDO a tela, sem faixas azuis em volta
-      const z = map.getBoundsZoom(limites, true);
-      map.setView([-meta.alturaUnidades / 2, meta.larguraUnidades / 2], z, { animate: false });
-    } else {
-      map.fitBounds(limites, { animate: false });
-    }
+    map.fitBounds(limites, { animate: false });
     ajusteRef.current = map.getZoom();
     atualizarTamanho();
     const el = map.getContainer();
     const observador = new ResizeObserver(() => {
       map.invalidateSize({ animate: false });
-      ajusteRef.current = map.getBoundsZoom(limites, Boolean(meta.girado));
+      ajusteRef.current = map.getBoundsZoom(limites);
       atualizarTamanho();
     });
     observador.observe(el);
@@ -207,10 +201,7 @@ const MapaLeaflet = forwardRef(function MapaLeaflet(
   );
 
   return (
-    <div
-      className={`mapa-leaflet-raiz${meta.girado ? ' girado' : ''}${className ? ` ${className}` : ''}`}
-      style={{ '--razao': meta.larguraUnidades / meta.alturaUnidades }}
-    >
+    <div className={`mapa-leaflet-raiz${className ? ` ${className}` : ''}`} style={{ '--razao': meta.larguraUnidades / meta.alturaUnidades }}>
       <MapContainer
         className="mapa-leaflet"
         crs={L.CRS.Simple}
@@ -230,7 +221,7 @@ const MapaLeaflet = forwardRef(function MapaLeaflet(
         {/* updateWhenZooming=false: só baixa os pedaços quando o zoom termina (não baixa níveis intermediários
             durante a pinça). keepBuffer=4: guarda mais pedaços em volta da tela, então arrastar e voltar não baixa de novo. */}
         <TileLayer
-          url={meta.girado ? URL_TILES_GIRADO : URL_TILES}
+          url={URL_TILES}
           minZoom={ZOOM_MINIMO}
           maxZoom={zoomMaximo(meta)}
           maxNativeZoom={zoomNativoMaximo(meta)}
