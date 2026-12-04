@@ -13,6 +13,7 @@ import LocalDetalhe from './pages/LocalDetalhe.jsx';
 import { EventosLista, EventoDetalhe } from './pages/Eventos.jsx';
 import { NoticiasLista, NoticiaDetalhe } from './pages/Noticias.jsx';
 import Sobre from './pages/Sobre.jsx';
+import Privacidade from './pages/Privacidade.jsx';
 
 // O painel /admin só é carregado quando alguém abre essas telas (deixa o site público mais leve)
 const AdminLayout = lazy(() => import('./pages/admin/AdminLayout.jsx'));
@@ -54,6 +55,7 @@ export default function App() {
           <Route path="noticias" element={<NoticiasLista />} />
           <Route path="noticias/:slug" element={<NoticiaDetalhe />} />
           <Route path="sobre" element={<Sobre />} />
+          <Route path="privacidade" element={<Privacidade />} />
           <Route path="*" element={<NaoEncontrado />} />
         </Route>
 

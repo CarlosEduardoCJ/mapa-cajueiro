@@ -9,6 +9,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@fontsource/nunito": "^5.2.5",
+    "@fontsource/pacifico": "^5.2.5",
     "@supabase/supabase-js": "^2.119.2",
     "browser-image-compression": "^2.0.2",
     "leaflet": "^1.9.4",
