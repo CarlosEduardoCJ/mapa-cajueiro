@@ -108,6 +108,7 @@ function ControleDoMapa({ meta, limites, apiRef, aoClicarNoMapa, aoMudarZoom }) 
     const z0 = ajusteRef.current;
     const larg = meta.larguraUnidades * 2 ** z0 * 2 ** ((z - z0) / 2);
     map.getContainer().style.setProperty('--larg-mapa', `${larg}px`);
+    map.getContainer().style.setProperty('--zr', String(Math.max(0, z - z0)));
     zoomRef.current?.(z > z0 + 0.05);
   }, [map, meta]);
 

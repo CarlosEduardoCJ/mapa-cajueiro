@@ -2179,11 +2179,10 @@ textarea {
   color: #9fb3cc;
 }
 
-/* Mapa público no celular: logo com pelo menos 36 px e área invisível com 44 px de toque */
-@media (max-width: 599px) {
-  .mapa-leaflet-raiz.mapa-publico .marcador:not(.marcador-area) {
-    width: max(calc(var(--tam) * var(--larg-mapa)), 36px);
-  }
+/* Mapa público: tamanho mínimo do logo que cresce com o zoom (--zr = níveis acima do "mapa inteiro").
+   Com o mapa inteiro na tela o logo é um ponto de 18 px (não amontoa); ao aproximar cresce até 46 px. */
+.mapa-leaflet-raiz.mapa-publico .marcador:not(.marcador-area) {
+  width: max(calc(var(--tam) * var(--larg-mapa)), min(46px, calc(18px + var(--zr, 0) * 11px)));
 }
 @media (max-width: 599px), (pointer: coarse) {
   .mapa-leaflet-raiz.mapa-publico .marcador-area::before {
