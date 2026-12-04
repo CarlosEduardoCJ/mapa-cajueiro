@@ -2258,3 +2258,55 @@ textarea {
     }
   }
 }
+
+/* Política de Privacidade */
+.rodape-privacidade {
+  color: #fff;
+  font-weight: 700;
+  text-decoration: underline;
+}
+.privacidade {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 40px 20px 32px;
+  color: #18324F;
+  line-height: 1.6;
+}
+.privacidade h1 {
+  font-size: 40px;
+  margin: 0;
+}
+.privacidade-data {
+  margin: 4px 0 18px;
+  color: #5A6F88;
+  font-size: 14px;
+}
+.privacidade-intro {
+  font-size: 17px;
+}
+.privacidade-canal {
+  background: #E6F6EA;
+  border-radius: 20px;
+  padding: 20px 24px;
+  margin: 20px 0 28px;
+}
+.privacidade-canal h2,
+.privacidade-secao h2 {
+  font: 800 20px Nunito, sans-serif;
+  margin: 0 0 8px;
+  color: #1550A8;
+}
+.privacidade-canal p {
+  margin: 0 0 14px;
+}
+.privacidade-secao {
+  margin: 0 0 22px;
+}
+.privacidade-secao p,
+.privacidade-secao li {
+  margin: 0 0 8px;
+}
+.privacidade-secao ul {
+  padding-left: 22px;
+  margin: 0 0 8px;
+}

@@ -46,7 +46,11 @@ export default function Rodape() {
           </button>
         </div>
       </div>
-      <p className="rodape-credito">{t.desenvolvidoPor}</p>
+      <p className="rodape-credito">
+        <Link to={caminho('/privacidade')} className="rodape-privacidade">{t.privacidade}</Link>
+        {' · '}
+        {t.desenvolvidoPor}
+      </p>
     </footer>
   );
 }
