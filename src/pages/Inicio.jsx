@@ -130,7 +130,7 @@ function Topo({ banner, linkWa }) {
       )}
       <div className="hero-interno">
         <div className="hero-texto">
-          {/* TESTE: logo completa no lugar do título escrito. O texto alternativo mantém o título para o Google e leitores de tela */}
+          {/* Logo completa no lugar do título escrito. O texto alternativo mantém o título para o Google e leitores de tela */}
           <h1 className="hero-logo-titulo">
             <img src="/imagens/logo-grande.webp" alt="Descubra Cajueiro da Praia" className="hero-logo" width="1200" height="860" />
           </h1>

@@ -496,11 +496,21 @@ export default function EditorMapa() {
           <h1 className="titulo-pacifico" style={{ fontSize: 34 }}>Mapa</h1>
           <p className="texto-apoio">Coloque cada local no lugar certo da cidade. Use + e − para aproximar.</p>
         </div>
-        <label className={`btn btn-azul${edicao ? '' : ' cartao-desativado'}`} style={{ cursor: ocupado ? 'wait' : edicao ? 'pointer' : 'not-allowed' }}>
-          {ocupado ? 'Enviando…' : usaTiles ? 'Imagem de reserva do mapa' : mapa ? 'Trocar a imagem do mapa' : 'Enviar a imagem do mapa'}
-          <input type="file" accept="image/jpeg,image/png,image/webp" onChange={trocarImagem} disabled={ocupado || !edicao} style={{ display: 'none' }} />
-        </label>
+        {/* Com o mapa interativo (tiles), o desenho vem da pasta public/mapa-tiles e não do envio de imagem.
+            O botão só aparece se ainda não houver mapa ativo no banco (ele é necessário para guardar as posições). */}
+        {usaTiles && mapa ? null : (
+          <label className={`btn btn-azul${edicao ? '' : ' cartao-desativado'}`} style={{ cursor: ocupado ? 'wait' : edicao ? 'pointer' : 'not-allowed' }}>
+            {ocupado ? 'Enviando…' : usaTiles ? 'Imagem de reserva do mapa' : mapa ? 'Trocar a imagem do mapa' : 'Enviar a imagem do mapa'}
+            <input type="file" accept="image/jpeg,image/png,image/webp" onChange={trocarImagem} disabled={ocupado || !edicao} style={{ display: 'none' }} />
+          </label>
+        )}
       </div>
+      {usaTiles && mapa ? (
+        <p className="aviso aviso-info" style={{ margin: '0 0 12px' }}>
+          O desenho do mapa é o mapa ilustrado interativo e não é trocado por aqui. Para mudar o desenho, é preciso gerar os
+          tiles de novo (peça para quem cuida do código). As posições dos locais continuam sendo ajustadas neste editor.
+        </p>
+      ) : null}
 
       {/* Barra de ferramentas: desfazer, refazer e modo edição */}
       <div className="barra-ferramentas-mapa" role="toolbar" aria-label="Ferramentas do mapa">
