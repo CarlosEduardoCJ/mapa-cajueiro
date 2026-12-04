@@ -2184,7 +2184,20 @@ textarea {
 .mapa-leaflet-raiz.mapa-publico .marcador:not(.marcador-area) {
   width: max(calc(var(--tam) * var(--larg-mapa)), min(46px, calc(18px + var(--zr, 0) * 11px)));
 }
-/* Mapa deitado (tela cheia com o celular em pé): os logos giram junto, para ficarem em pé ao virar o celular */
+/* Mapa deitado (tela cheia com o celular em pé): botões giram junto, para ficarem certos ao virar o celular */
+.mapa-leaflet-raiz.girado .mapa-tela-cheia,
+.mapa-leaflet-raiz.girado .mapa-inteiro-botao,
+.mapa-leaflet-raiz.girado .leaflet-control-zoom a {
+  rotate: 90deg;
+}
+/* o botão "Ver mapa inteiro" é comprido: gira a partir da ponta esquerda para não sair da tela */
+.mapa-leaflet-raiz.girado .mapa-inteiro-botao {
+  left: 34px;
+  top: 12px;
+  bottom: auto;
+  transform-origin: 0 50%;
+}
+/* Mapa deitado: os logos giram junto, para ficarem em pé ao virar o celular */
 .mapa-leaflet-raiz.girado .marcador-logo,
 .mapa-leaflet-raiz.girado .marcador-pino {
   rotate: 90deg;

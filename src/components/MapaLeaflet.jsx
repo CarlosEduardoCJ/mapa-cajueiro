@@ -122,13 +122,19 @@ function ControleDoMapa({ meta, limites, apiRef, aoClicarNoMapa, aoMudarZoom }) 
   // Ao montar: enquadra o mapa inteiro. Se o tamanho da área mudar (tela cheia, giro do celular), reajusta sem mover.
   useEffect(() => {
     map.invalidateSize({ animate: false });
-    map.fitBounds(limites, { animate: false });
+    if (meta.girado) {
+      // Mapa deitado (tela cheia com o celular em pé): começa PREENCHENDO a tela, sem faixas azuis em volta
+      const z = map.getBoundsZoom(limites, true);
+      map.setView([-meta.alturaUnidades / 2, meta.larguraUnidades / 2], z, { animate: false });
+    } else {
+      map.fitBounds(limites, { animate: false });
+    }
     ajusteRef.current = map.getZoom();
     atualizarTamanho();
     const el = map.getContainer();
     const observador = new ResizeObserver(() => {
       map.invalidateSize({ animate: false });
-      ajusteRef.current = map.getBoundsZoom(limites);
+      ajusteRef.current = map.getBoundsZoom(limites, Boolean(meta.girado));
       atualizarTamanho();
     });
     observador.observe(el);
