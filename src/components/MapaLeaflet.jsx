@@ -143,7 +143,10 @@ function ControleDoMapa({ meta, limites, apiRef, aoClicarNoMapa, aoMudarZoom }) 
   // Funções que a página pode chamar (mesmos nomes do mapa de imagem única)
   apiRef.current = {
     focarEm(x, y, escala = 2.4) {
-      const alvo = Math.min(zoomMaximo(meta), ajusteRef.current + Math.log2(escala));
+      // focoExtra (meta.json): níveis a mais para o mapa ampliado mostrar a mesma área de ruas que o antigo.
+      // Nunca afasta: se a pessoa já está mais perto, só centraliza no local.
+      const extra = Number(meta?.focoExtra) || 0;
+      const alvo = Math.max(map.getZoom(), Math.min(zoomMaximo(meta), ajusteRef.current + Math.log2(escala) + extra));
       map.flyTo(paraLatLng(x, y, meta), alvo, { duration: 0.6 });
     },
     mapaInteiro() {
