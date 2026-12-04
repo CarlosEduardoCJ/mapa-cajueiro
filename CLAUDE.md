@@ -1,6 +1,6 @@
 # MAPA CAJUEIRO — instruções para o Claude Code
 
-Leia este arquivo inteiro antes de escrever código. Ele resume o contexto do projeto e as decisões já tomadas (atualizado em 26/11/2026).
+Leia este arquivo inteiro antes de escrever código. Ele resume o contexto do projeto e as decisões já tomadas (atualizado em 04/12/2026).
 
 ---
 
@@ -52,7 +52,7 @@ Não manter dois back-ends. Tudo passa pelo Supabase.
 
 ### O banco já existe — não recrie
 
-As 4 migrações em `supabase/migrations/` **já foram aplicadas** no projeto. Elas estão aqui como registro e documentação. Qualquer mudança nova no banco deve ser uma **nova migração** (novo arquivo com data maior), explicada ao responsável antes de aplicar. Nunca apague tabelas ou dados sem pedir.
+Todas as migrações em `supabase/migrations/` **já foram aplicadas** no projeto. Elas estão aqui como registro e documentação. Qualquer mudança nova no banco deve ser uma **nova migração** (novo arquivo com data maior), explicada ao responsável antes de aplicar. Nunca apague tabelas ou dados sem pedir.
 
 ### Tabelas (schema `public`)
 
@@ -86,7 +86,7 @@ Gatilhos automáticos: `atualizado_em` em todas; `criado_por`/`atualizado_por` e
 
 - Bucket **`midia`**, público para leitura. Envio/alteração/remoção só pela equipe logada com permissão.
 - Limite de 5 MB por arquivo; apenas `image/jpeg`, `image/png`, `image/webp` (SVG proibido).
-- **Comprimir e redimensionar no navegador antes do envio** (ex.: `browser-image-compression`, máx. ~1600 px, WebP). O plano gratuito tem só 1 GB.
+- **Comprimir e redimensionar no navegador antes do envio** (`browser-image-compression`, máx. ~1600 px, WebP). O plano gratuito tem só 1 GB. O desenho do mapa **não** passa pelo Storage (ver seção 6).
 - Organizar caminhos: `locais/<id>/logo.webp`, `locais/<id>/fotos/<uuid>.webp`, `mapas/<id>.webp`, `banners/<id>.webp`, `eventos/<id>.webp`, `noticias/<id>.webp`.
 
 ### Primeiro administrador
@@ -108,41 +108,48 @@ Referências em `docs/referencias/`:
 - `pagina-inicial-aprovada.png` — **topo da página inicial aprovado** (seguir fielmente).
 - `colagem-15-telas.png` — referência das ~15 telas.
 - `logo.png` / `logo.pdf` — logo oficial "Descubra Cajueiro da Praia".
-- `mapa-ilustrado-rascunho.jpg` — mapa ilustrado de teste (a versão final ainda será feita).
+- `mapa-ilustrado-rascunho.jpg` — primeiro rascunho do mapa (histórico; o mapa atual é o da seção 6).
 - `logos-mapa/` — recortes dos logos que aparecem no rascunho (só referência visual).
 
 Protótipo navegável aprovado: https://claude.ai/artifact/1wwyMuGJQM4ZMwPYLrnr3h
 
 Tokens:
 - Azul oceano `#1A5FB4` (escuro `#1550A8`, texto `#18324F`), amarelo sol `#F7C21A`, verde WhatsApp `#25A244`, fundo claro `#F4F9FF`, cartões brancos.
-- Fontes (Google Fonts): **Damion** ("Descubra"), **Lily Script One** ("Cajueiro da Praia" no topo, com contorno branco), **Pacifico** (títulos de seção), **Nunito** (textos e botões).
+- Fontes: **Pacifico** (títulos de seção) e **Nunito** (textos e botões), **hospedadas no próprio site** com `@fontsource` (importadas em `src/main.jsx`). **Não usar Google Fonts**: ele envia o IP do visitante ao Google (LGPD). Fonte nova = novo pacote `@fontsource/...`.
 - Cantos arredondados, sombras suaves, ícones circulares para categorias, botões em pílula com altura mínima de 44 px.
 - Cabeçalho: logo, links Início / Mapa da cidade / Contato (ativo sublinhado em amarelo), botões redondos PT/EN/ES, botão verde "Suporte" com ícone do WhatsApp.
-- Topo da home: foto de pôr do sol na praia ao fundo (virá de `banners`), "Descubra" + "Cajueiro da Praia", frase curta, botões "Explorar o mapa" (amarelo) e "Falar no WhatsApp" (branco com borda verde), mapa ilustrado inclinado com moldura branca à direita.
+- Topo da home: foto aérea da cidade ao fundo (`public/imagens/cidade-aerea.webp`, ou a foto do banner ativo), a **logo completa** (`public/imagens/logo-grande.webp`) no lugar do título escrito, frase curta, botões "Explorar o mapa" (amarelo) e "Falar no WhatsApp" (branco com borda verde), e o mapa ilustrado inclinado com moldura branca à direita (`public/imagens/mapa-ilustrado.webp`).
 - Ícones em SVG de traço (sem emoji).
 
 ## 6. O mapa interativo (funcionalidade principal)
 
+O mapa público e o editor usam **Leaflet** (`react-leaflet`, `L.CRS.Simple`) com o **mapa ilustrado em tiles**:
+- Tiles em `public/mapa-tiles/{z}/{x}/{y}.webp` (512 px, zoom 0 a 7) e `public/mapa-tiles/meta.json` (tamanho em unidades, `tileSize`, `maxZoom`, `maxNativeZoom`, `versao`, `focoExtra`). O componente lê tudo do `meta.json` — não fixe esses valores no código.
+- O desenho é o **MAPA2** (cidade inteira), gerado em alta resolução (27.627 × 20.914 px). Ele **não** é enviado pelo painel: para mudar o desenho é preciso gerar os tiles de novo. Ao refazer os tiles, **aumente `versao` no `meta.json`** (os tiles ficam 1 ano em cache no navegador, ver `vercel.json`).
+- Se o desenho mudar de enquadramento, as posições `x`/`y` dos marcadores precisam ser convertidas (ou reposicionadas no editor).
+- A tabela `mapas` continua necessária: os marcadores pertencem ao mapa **ativo**, mesmo que a imagem dele não seja mais mostrada.
+
 Dois tipos de coordenada — **não confundir**:
-1. `marcadores.x`, `marcadores.y` (0–1): posição na **imagem**.
+1. `marcadores.x`, `marcadores.y` (0–1): posição no **desenho** (fração da largura e da altura do mapa ilustrado).
 2. `locais.latitude`, `locais.longitude`: posição **real**, usada no "Como chegar".
 
 Ao clicar num marcador:
-1. O mapa faz **zoom suave** até o ponto (transform CSS com transição; não sair da borda da imagem).
+1. O mapa faz **zoom suave** até o ponto (`flyTo` do Leaflet). **Nunca afastar**: se a pessoa já está mais perto, só centraliza.
 2. O fundo escurece e desfoca.
 3. Abre um **modal central** (no computador não ocupa a tela toda; no celular se adapta).
 4. Ao fechar, o mapa volta suavemente ao enquadramento anterior.
 
 Modal: logo, nome, categoria, galeria, descrição, serviços, WhatsApp, telefone, Instagram e site (só se existirem), endereço, botões **Google Maps** (`https://www.google.com/maps/dir/?api=1&destination=LAT,LNG`) e **Waze** (`https://waze.com/ul?ll=LAT,LNG&navigate=yes`), e "Atualizar informações deste local" (WhatsApp oficial com mensagem pré-preenchida com o nome do local).
 
-No `/admin`, o **editor do mapa** deve permitir: trocar a imagem do mapa, clicar na imagem para posicionar um local, arrastar para mover, mudar o tamanho, ativar/desativar e remover marcadores. Ao trocar a imagem, avisar que as posições precisam ser conferidas.
+No `/admin`, o **editor do mapa** permite: clicar no mapa para posicionar um local, arrastar para mover, mudar o tamanho, ativar/desativar e remover marcadores, desfazer/refazer. Com os tiles ativos, o botão de trocar a imagem fica escondido (só aparece se não houver mapa ativo no banco).
 
 O mapa deve funcionar bem no celular (pinça/arrasto ou zoom por botões).
 
 ## 7. Páginas e rotas
 
 Públicas, com prefixo de idioma: `/pt`, `/en`, `/es` (ex.: `/pt/mapa`, `/en/mapa`).
-- Início, Mapa da cidade, Sobre, Turismo, Pontos turísticos, Hospedagem, Gastronomia, Eventos, Notícias, Contato, e páginas de detalhe de locais/eventos/notícias.
+- Início, Mapa da cidade, Sobre, Turismo, Pontos turísticos, Hospedagem, Gastronomia, Eventos, Notícias, Contato, **Política de Privacidade** (`/:lang/privacidade`, texto em `src/i18n/privacidade.js`) e páginas de detalhe de locais/eventos/notícias.
+- O rodapé **não** tem link para o painel: a equipe entra direto por `/admin/login`.
 - Primeira visita: tela de escolha de idioma (3 botões grandes) salva no navegador; seletor também no cabeçalho. A tela de idioma não pode impedir a indexação (links compartilhados abrem direto no idioma da URL).
 - Se faltar tradução, mostrar o português com um aviso curto no idioma escolhido.
 - SEO: título, descrição e metadados por página.
@@ -157,6 +164,15 @@ Administrativas: `/admin` (login), com Dashboard, Locais, Mapa e marcadores, Cat
 - Suporte **só por WhatsApp** (`+55 86 99993-3162`, `https://wa.me/5586999933162`). **Não criar formulário** de contato/suporte nem mensagens internas. O número vem de `configuracoes`, nunca fixo no código.
 - Traduções EN/ES precisam de revisão humana (campo `revisado`); não apresentar tradução automática como oficial.
 - Não inventar fatos históricos sobre a cidade na página Sobre: deixar o texto editável pelo painel.
+
+## 8.1 LGPD (já implementado — manter)
+
+- Controlador: Carlos Eduardo. Canal do titular: WhatsApp de suporte (vem de `configuracoes`).
+- A Política de Privacidade descreve o que o site faz **de verdade**. Se o site passar a coletar algo novo (formulário, estatísticas de visita, cookies de terceiros, mapa ou vídeo de terceiros carregado automaticamente), **atualize a política antes de publicar**.
+- Sem cookies de rastreamento nem analytics; por isso não há banner de cookies. Só o idioma fica no `localStorage`.
+- Nada de terceiros carregado sem clique (Google Fonts, Maps, Instagram, WhatsApp só abrem quando a pessoa clica).
+- `historico` é apagado automaticamente após 12 meses (tarefa `limpar-historico-antigo` no `pg_cron`).
+- Contato de comerciante só com autorização do dono; foto de pessoa só com autorização.
 
 ## 9. Ordem das entregas
 
@@ -177,7 +193,7 @@ Cada entrega precisa funcionar de ponta a ponta antes da próxima.
 
 ## 10. Ainda não definido (não inventar respostas)
 
-Domínio oficial; lista de estabelecimentos participantes e seus dados; imagem final do mapa e posições; responsáveis pelas traduções (com o 3º GT); editores e permissões; divisão de funções entre as quatro pessoas; política de backup; data de lançamento; perfil oficial do Instagram.
+Domínio oficial; lista de estabelecimentos participantes e seus dados; posições finais dos locais no mapa; responsáveis pelas traduções (com o 3º GT); editores e permissões; divisão de funções entre as quatro pessoas; política de backup; data de lançamento; perfil oficial do Instagram.
 
 ## 11. Manutenção
 
@@ -193,3 +209,5 @@ npm install        # instala as dependências
 npm run dev        # roda o site em http://localhost:5173
 npm run build      # gera a versão de produção (rode antes de dizer que terminou)
 ```
+
+Sempre que mudar dependências no `package.json`, rode `npm install` e envie o `package-lock.json` junto. Pendente: o lock ainda não tem `@fontsource/nunito` e `@fontsource/pacifico` (o Vercel instala sozinho, mas `npm ci` falha).

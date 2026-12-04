@@ -292,25 +292,7 @@ textarea {
   text-align: center;
   gap: 4px;
 }
-.hero-descubra {
-  margin: 0;
-  /* mesma família de letra do "Descubra" da logo */
-  font: 700 clamp(64px, 8vw, 112px) / 1 'Dancing Script', cursive;
-  color: var(--azul);
-  text-shadow: 3px 3px 0 #fff, -3px 3px 0 #fff, 3px -3px 0 #fff, -3px -3px 0 #fff,
-    0 3px 0 #fff, 0 -3px 0 #fff, 3px 0 0 #fff, -3px 0 0 #fff, 0 8px 18px rgba(0, 0, 0, 0.25);
-}
-.hero-titulo {
-  margin: 0;
-  max-width: 100%;
-  /* no máximo 2 linhas: no computador cabe em uma; no celular quebra em duas */
-  /* letra grossa e arredondada, como "cajueiro da Praia" na logo */
-  font: 800 clamp(44px, 5.2vw, 88px) / 1 'Baloo 2', 'Nunito', sans-serif;
-  color: var(--azul-escuro);
-  text-shadow: 5px 5px 0 #fff, -5px 5px 0 #fff, 5px -5px 0 #fff, -5px -5px 0 #fff,
-    0 6px 0 #fff, 0 -6px 0 #fff, 6px 0 0 #fff, -6px 0 0 #fff, 0 14px 24px rgba(0, 0, 0, 0.3);
-}
-/* TESTE: logo completa no topo da página inicial */
+/* Logo completa no topo da página inicial (no lugar do título escrito) */
 .hero-logo-titulo {
   margin: 0;
   line-height: 0;
