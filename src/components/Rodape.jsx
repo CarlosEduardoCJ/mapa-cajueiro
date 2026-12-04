@@ -44,9 +44,6 @@ export default function Rodape() {
           <button onClick={reverIdioma} className="btn" style={{ background: 'transparent', color: '#fff', border: '2px solid rgba(255,255,255,.6)' }}>
             {t.rever}
           </button>
-          <Link to="/admin/login" className="btn" style={{ background: 'transparent', color: '#fff', border: '2px solid rgba(255,255,255,.6)' }}>
-            {t.areaEquipe}
-          </Link>
         </div>
       </div>
       <p className="rodape-credito">{t.desenvolvidoPor}</p>
