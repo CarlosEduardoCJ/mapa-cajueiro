@@ -9,8 +9,10 @@ import { COR_FUNDO_MAPA, URL_TILES, deLatLng, limitesDoMapa, paraLatLng } from '
 import { inicial } from '../lib/utils.js';
 
 const ZOOM_MINIMO = 0;
-const ZOOM_MAXIMO = 5;
-const ZOOM_NATIVO_MAXIMO = 4; // acima disso o Leaflet estica os tiles do zoom 4
+// Os limites de zoom vêm do meta.json dos tiles (o mapa ampliado tem um nível a mais).
+// Se o meta.json não disser, usa os valores do mapa anterior.
+const zoomMaximo = (meta) => Number(meta?.maxZoom) || 5;
+const zoomNativoMaximo = (meta) => Number(meta?.maxNativeZoom) || 4; // acima disso o Leaflet estica os tiles
 const LIMITE_ARRASTO_PX = 5; // movimentos menores que isso não contam como arrasto (toque no touchpad)
 
 // Monta o botão do marcador (logo ou área invisível). Usa textContent para o nome nunca virar HTML.
@@ -141,7 +143,7 @@ function ControleDoMapa({ meta, limites, apiRef, aoClicarNoMapa, aoMudarZoom }) 
   // Funções que a página pode chamar (mesmos nomes do mapa de imagem única)
   apiRef.current = {
     focarEm(x, y, escala = 2.4) {
-      const alvo = Math.min(ZOOM_MAXIMO, ajusteRef.current + Math.log2(escala));
+      const alvo = Math.min(zoomMaximo(meta), ajusteRef.current + Math.log2(escala));
       map.flyTo(paraLatLng(x, y, meta), alvo, { duration: 0.6 });
     },
     mapaInteiro() {
@@ -202,7 +204,7 @@ const MapaLeaflet = forwardRef(function MapaLeaflet(
         center={[-meta.alturaUnidades / 2, meta.larguraUnidades / 2]}
         zoom={1}
         minZoom={ZOOM_MINIMO}
-        maxZoom={ZOOM_MAXIMO}
+        maxZoom={zoomMaximo(meta)}
         maxBounds={limites}
         maxBoundsViscosity={1}
         zoomSnap={0.25}
@@ -212,14 +214,19 @@ const MapaLeaflet = forwardRef(function MapaLeaflet(
         attributionControl={false}
         style={{ background: COR_FUNDO_MAPA }}
       >
+        {/* updateWhenZooming=false: só baixa os pedaços quando o zoom termina (não baixa níveis intermediários
+            durante a pinça). keepBuffer=4: guarda mais pedaços em volta da tela, então arrastar e voltar não baixa de novo. */}
         <TileLayer
           url={URL_TILES}
           minZoom={ZOOM_MINIMO}
-          maxZoom={ZOOM_MAXIMO}
-          maxNativeZoom={ZOOM_NATIVO_MAXIMO}
-          tileSize={256}
+          maxZoom={zoomMaximo(meta)}
+          maxNativeZoom={zoomNativoMaximo(meta)}
+          tileSize={Number(meta.tileSize) || 256}
+          versao={meta.versao ?? 1}
           noWrap
           bounds={limites}
+          updateWhenZooming={false}
+          keepBuffer={4}
         />
         <ControleDoMapa meta={meta} limites={limites} apiRef={apiRef} aoClicarNoMapa={aoClicarNoMapa} aoMudarZoom={setZoomado} />
         {marcadores.map((m) => (

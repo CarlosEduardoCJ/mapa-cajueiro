@@ -1,5 +1,5 @@
 // Mapa em "tiles" (pedaços) para o Leaflet. Os tiles ficam em public/mapa-tiles/{z}/{x}/{y}.webp
-// e o arquivo meta.json diz o tamanho do mapa em "unidades" (largura 256 e altura 212,3733).
+// e o arquivo meta.json diz o tamanho do mapa em "unidades" (largura 256 e altura 193,7953), o tamanho de cada tile (512 px) e os níveis de zoom.
 //
 // No Leaflet com L.CRS.Simple: lng vai de 0 a larguraUnidades (da esquerda para a direita) e
 // lat vai de -alturaUnidades a 0 (de baixo para cima). Os marcadores do banco guardam x e y
@@ -8,7 +8,9 @@
 //   x = lng / larguraUnidades        y = -lat / alturaUnidades
 import { useEffect, useState } from 'react';
 
-export const URL_TILES = '/mapa-tiles/{z}/{x}/{y}.webp';
+// O "?v=" muda quando o mapa é refeito: os tiles ficam guardados no navegador por 1 ano (vercel.json),
+// e a versão nova do meta.json faz o navegador buscar os tiles novos.
+export const URL_TILES = '/mapa-tiles/{z}/{x}/{y}.webp?v={versao}';
 export const URL_META = '/mapa-tiles/meta.json';
 export const COR_FUNDO_MAPA = '#298FD3';
 
