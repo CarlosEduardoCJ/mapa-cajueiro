@@ -1,11 +1,11 @@
 {
  "maxZoom": 7,
- "maxNativeZoom": 6,
- "tileSize": 256,
+ "maxNativeZoom": 7,
+ "tileSize": 512,
  "larguraUnidades": 256,
- "alturaUnidades": 193.8024,
- "tiles": 4221,
+ "alturaUnidades": 193.7953,
+ "tiles": 4222,
  "origem": "canto superior esquerdo",
  "versao": 2,
- "fonte": "MAPA2 (\u00e1rea ampliada)"
+ "fonte": "MAPA2 (\u00e1rea ampliada, alta resolu\u00e7\u00e3o)"
 }

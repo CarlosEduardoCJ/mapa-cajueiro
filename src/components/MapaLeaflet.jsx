@@ -219,7 +219,7 @@ const MapaLeaflet = forwardRef(function MapaLeaflet(
           minZoom={ZOOM_MINIMO}
           maxZoom={zoomMaximo(meta)}
           maxNativeZoom={zoomNativoMaximo(meta)}
-          tileSize={256}
+          tileSize={Number(meta.tileSize) || 256}
           noWrap
           bounds={limites}
         />

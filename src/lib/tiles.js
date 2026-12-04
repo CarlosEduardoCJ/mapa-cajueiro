@@ -1,5 +1,5 @@
 // Mapa em "tiles" (pedaços) para o Leaflet. Os tiles ficam em public/mapa-tiles/{z}/{x}/{y}.webp
-// e o arquivo meta.json diz o tamanho do mapa em "unidades" (largura 256 e altura 193,8024) e os níveis de zoom.
+// e o arquivo meta.json diz o tamanho do mapa em "unidades" (largura 256 e altura 193,7953), o tamanho de cada tile (512 px) e os níveis de zoom.
 //
 // No Leaflet com L.CRS.Simple: lng vai de 0 a larguraUnidades (da esquerda para a direita) e
 // lat vai de -alturaUnidades a 0 (de baixo para cima). Os marcadores do banco guardam x e y
