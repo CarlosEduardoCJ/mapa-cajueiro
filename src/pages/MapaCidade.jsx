@@ -34,6 +34,7 @@ export default function MapaCidade() {
   useTitulo(`${t.mapaTitulo} — Mapa Cajueiro`);
   // Tiles do mapa interativo (meta.json). Sem eles, cai para a imagem única.
   const { meta, carregando: carregandoMeta } = useMetaTiles();
+  const { meta: metaGirado } = useMetaTiles(true); // versão deitada, para a tela cheia com o celular em pé
   const usaTiles = Boolean(meta);
 
   const [carregando, setCarregando] = useState(true);
@@ -189,6 +190,7 @@ export default function MapaCidade() {
   }
 
   const proporcao = mapa?.largura && mapa?.altura ? `${mapa.largura} / ${mapa.altura}` : '3 / 2';
+  const mapaDeitado = Boolean(usaTiles && metaGirado && modo !== 'normal' && emPe);
   const razao = usaTiles ? meta.larguraUnidades / meta.alturaUnidades : mapa?.largura && mapa?.altura ? mapa.largura / mapa.altura : 1.5;
 
   // Botão "Tela cheia" (canto superior direito do mapa)
@@ -260,9 +262,12 @@ export default function MapaCidade() {
         >
           {usaTiles ? (
             <Suspense fallback={<div className="mapa-leaflet-raiz" style={{ '--razao': razao }} />}>
+              {/* Tela cheia com o celular em pé: usa os tiles já desenhados de lado (o mapa fica na horizontal e o
+                  arrasto continua natural). A troca recria o mapa (key), e as posições do banco não mudam. */}
               <MapaLeaflet
+                key={mapaDeitado ? 'deitado' : 'normal'}
                 ref={mapaRef}
-                meta={meta}
+                meta={mapaDeitado ? metaGirado : meta}
                 className="mapa-publico"
                 marcadores={marcadoresLeaflet}
                 aoClicarMarcador={escolher}

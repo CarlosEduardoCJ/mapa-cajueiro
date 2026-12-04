@@ -5,7 +5,7 @@ import 'leaflet/dist/leaflet.css';
 import L from 'leaflet';
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import { MapContainer, Marker, TileLayer, ZoomControl, useMap, useMapEvents } from 'react-leaflet';
-import { COR_FUNDO_MAPA, URL_TILES, deLatLng, limitesDoMapa, paraLatLng } from '../lib/tiles.js';
+import { COR_FUNDO_MAPA, URL_TILES, URL_TILES_GIRADO, deLatLng, limitesDoMapa, paraLatLng } from '../lib/tiles.js';
 import { inicial } from '../lib/utils.js';
 
 const ZOOM_MINIMO = 0;
@@ -108,6 +108,7 @@ function ControleDoMapa({ meta, limites, apiRef, aoClicarNoMapa, aoMudarZoom }) 
     const z0 = ajusteRef.current;
     const larg = meta.larguraUnidades * 2 ** z0 * 2 ** ((z - z0) / 2);
     map.getContainer().style.setProperty('--larg-mapa', `${larg}px`);
+    map.getContainer().style.setProperty('--zr', String(Math.max(0, z - z0)));
     zoomRef.current?.(z > z0 + 0.05);
   }, [map, meta]);
 
@@ -200,7 +201,10 @@ const MapaLeaflet = forwardRef(function MapaLeaflet(
   );
 
   return (
-    <div className={`mapa-leaflet-raiz${className ? ` ${className}` : ''}`} style={{ '--razao': meta.larguraUnidades / meta.alturaUnidades }}>
+    <div
+      className={`mapa-leaflet-raiz${meta.girado ? ' girado' : ''}${className ? ` ${className}` : ''}`}
+      style={{ '--razao': meta.larguraUnidades / meta.alturaUnidades }}
+    >
       <MapContainer
         className="mapa-leaflet"
         crs={L.CRS.Simple}
@@ -220,7 +224,7 @@ const MapaLeaflet = forwardRef(function MapaLeaflet(
         {/* updateWhenZooming=false: só baixa os pedaços quando o zoom termina (não baixa níveis intermediários
             durante a pinça). keepBuffer=4: guarda mais pedaços em volta da tela, então arrastar e voltar não baixa de novo. */}
         <TileLayer
-          url={URL_TILES}
+          url={meta.girado ? URL_TILES_GIRADO : URL_TILES}
           minZoom={ZOOM_MINIMO}
           maxZoom={zoomMaximo(meta)}
           maxNativeZoom={zoomNativoMaximo(meta)}
