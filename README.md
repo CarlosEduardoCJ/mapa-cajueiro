@@ -2,6 +2,17 @@
 
 Guia turístico digital de Cajueiro da Praia (Piauí): mapa ilustrado interativo, locais, eventos, notícias e painel `/admin` para a equipe.
 
+## Destaques
+
+- **Mapa ilustrado interativo**, como um mapa online: zoom e arrasto no celular, com os logos dos estabelecimentos sobre a ilustração da cidade. Ao tocar num logo, abre os dados do local, com WhatsApp, Google Maps e Waze.
+- **Painel de administração** para a equipe alterar locais, fotos, categorias e posições no mapa sem mexer em código.
+- **Pensado para o celular** e para três idiomas (português, inglês e espanhol).
+- **Privacidade (LGPD):** sem cookies de rastreamento e sem carregar serviços de terceiros sem o clique da pessoa.
+
+## Tecnologias
+
+React, Vite, Leaflet, Supabase (banco, login e arquivos) e Vercel.
+
 ## Como rodar no seu computador
 
 1. Instale o Node.js (versão 20 ou mais nova).
