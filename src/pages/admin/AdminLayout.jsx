@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../../lib/AuthContext.jsx';
+import CodigoLogin from './CodigoLogin.jsx';
 
 // Ícones de traço do menu (SVG, sem emoji)
 const ICONES = {
@@ -19,6 +20,7 @@ const ICONES = {
   historico: <><path d="M3 12a9 9 0 1 0 3-6.7" /><path d="M3 4v4h4M12 7v5l3 2" /></>,
   destaque: <path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3z" />,
   backup: <><path d="M12 3v12M7 10l5 5 5-5M4 19h16" /></>,
+  seguranca: <><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z" /><path d="M9 12l2 2 4-4" /></>,
   sair: <><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" /></>,
   menu: <><path d="M4 7h16M4 12h16M4 17h16" /></>,
   fechar: <><path d="M6 6l12 12M18 6L6 18" /></>,
@@ -33,7 +35,7 @@ function Icone({ nome }) {
 }
 
 export default function AdminLayout() {
-  const { sessao, perfil, carregando, podeUsar, sair } = useAuth();
+  const { sessao, perfil, carregando, podeUsar, sair, precisaCodigo, codigoAtivo } = useAuth();
   const { pathname } = useLocation();
   const [menuAberto, setMenuAberto] = useState(false); // só usado no celular
 
@@ -47,6 +49,10 @@ export default function AdminLayout() {
   }
   if (!sessao) {
     return <Navigate to="/admin/login" replace />;
+  }
+  // Senha certa, mas falta o código do celular: nada do painel aparece até digitar
+  if (precisaCodigo) {
+    return <CodigoLogin />;
   }
   if (!perfil) {
     return (
@@ -88,6 +94,7 @@ export default function AdminLayout() {
         { to: '/admin/usuarios', rotulo: 'Pessoas e acessos', icone: 'usuarios', ok: admin },
         { to: '/admin/historico', rotulo: 'Histórico', icone: 'historico', ok: admin },
         { to: '/admin/backup', rotulo: 'Cópia de segurança', icone: 'backup', ok: admin },
+        { to: '/admin/seguranca', rotulo: 'Segurança da conta', icone: 'seguranca', ok: true },
       ],
     },
   ];
@@ -135,6 +142,11 @@ export default function AdminLayout() {
         </nav>
 
         <main className="admin-conteudo">
+          {!codigoAtivo && pathname !== '/admin/seguranca' ? (
+            <div className="aviso" style={{ marginBottom: 16 }}>
+              Sua conta ainda não usa o código no celular. <Link to="/admin/seguranca">Ativar agora</Link> deixa o painel bem mais protegido.
+            </div>
+          ) : null}
           <Outlet />
         </main>
       </div>

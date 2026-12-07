@@ -30,6 +30,7 @@ const Historico = lazy(() => import('./pages/admin/Historico.jsx'));
 const Configuracoes = lazy(() => import('./pages/admin/Configuracoes.jsx'));
 const Destaques = lazy(() => import('./pages/admin/Destaques.jsx'));
 const Backup = lazy(() => import('./pages/admin/Backup.jsx'));
+const Seguranca = lazy(() => import('./pages/admin/Seguranca.jsx'));
 const EventosAdminLista = lazy(() => import('./pages/admin/ConteudoRotas.jsx').then((m) => ({ default: m.EventosAdminLista })));
 const EventosAdminForm = lazy(() => import('./pages/admin/ConteudoRotas.jsx').then((m) => ({ default: m.EventosAdminForm })));
 const NoticiasAdminLista = lazy(() => import('./pages/admin/ConteudoRotas.jsx').then((m) => ({ default: m.NoticiasAdminLista })));
@@ -82,6 +83,7 @@ export default function App() {
           <Route path="historico" element={<Historico />} />
           <Route path="configuracoes" element={<Configuracoes />} />
           <Route path="backup" element={<Backup />} />
+          <Route path="seguranca" element={<Seguranca />} />
         </Route>
 
         <Route path="*" element={<NaoEncontrado />} />

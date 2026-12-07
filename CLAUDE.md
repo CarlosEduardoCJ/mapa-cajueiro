@@ -80,6 +80,7 @@ Gatilhos automáticos: `atualizado_em` em todas; `criado_por`/`atualizado_por` e
 - Visitante (`anon`) lê **apenas** o que está publicado/ativo (locais publicados, marcadores ativos de locais publicados no mapa ativo, categorias ativas, configurações públicas etc.).
 - Logado (`authenticated`) só altera os módulos permitidos, conferido por `public.eh_admin()` e `public.pode('<modulo>')`. Admin pode tudo.
 - `historico` só o admin lê; ninguém escreve direto.
+- **Código no celular (MFA/TOTP)**: quem ativa em `/admin/seguranca` passa a precisar do código de 6 números depois da senha. A regra está no banco: `eh_admin()` e `pode()` chamam `public.codigo_ok()`, que só libera login `aal2` para contas com código ativo (contas sem código continuam com a senha). Perdeu o celular: remover o fator no painel do Supabase (Authentication → Users → conta → MFA).
 - A interface pode esconder botões conforme a permissão (chamando `eh_admin` / `pode` via RPC), mas **a proteção real é o banco**. Nunca confie só na tela.
 
 ### Storage
