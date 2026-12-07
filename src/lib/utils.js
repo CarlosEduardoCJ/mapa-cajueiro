@@ -33,3 +33,27 @@ export function gerarSlug(texto) {
 export function inicial(nome) {
   return (nome || '?').trim().charAt(0).toUpperCase();
 }
+
+// Link para um site de fora (ex.: site do estabelecimento).
+// Se a equipe escreveu sem "https://" (ex.: "agendaservico.com/loja"), o navegador acharia que é uma página
+// do nosso site e daria "Página não encontrada". Aqui o "https://" é colocado na frente.
+// Só aceita http e https (bloqueia "javascript:" e outros, por segurança). Devolve '' se o endereço não servir.
+export function linkExterno(endereco) {
+  let texto = String(endereco || '').trim();
+  if (!texto) return '';
+  if (texto.startsWith('//')) texto = `https:${texto}`;
+  else if (!/^[a-z][a-z0-9+.-]*:/i.test(texto)) texto = `https://${texto}`;
+  try {
+    const url = new URL(texto);
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') return '';
+    if (!url.hostname.includes('.')) return '';
+    return url.href;
+  } catch {
+    return '';
+  }
+}
+
+// Endereço para mostrar na tela, sem "https://", "www." e a barra do fim
+export function textoDoLink(endereco) {
+  return String(endereco || '').replace(/^https?:\/\//i, '').replace(/^www\./i, '').replace(/\/$/, '');
+}

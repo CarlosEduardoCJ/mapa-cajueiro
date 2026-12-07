@@ -6,7 +6,7 @@ import { IconeInstagram, IconeLocal, IconeSeta, IconeWhatsApp } from './Icones.j
 import { useIdioma } from '../i18n/IdiomaContext.jsx';
 import { urlImagem } from '../lib/supabase.js';
 import { nomeCategoria } from '../lib/locais.js';
-import { inicial, linkGoogleMaps, linkWaze, linkWhatsApp } from '../lib/utils.js';
+import { inicial, linkGoogleMaps, linkWaze, linkWhatsApp, linkExterno, textoDoLink } from '../lib/utils.js';
 
 export default function FichaLocal({ detalhe, mostrarVerNoMapa = false }) {
   const { lang, t, caminho, numeroSuporte } = useIdioma();
@@ -78,9 +78,9 @@ export default function FichaLocal({ detalhe, mostrarVerNoMapa = false }) {
           {t.instagram}: <a href={instagram} target="_blank" rel="noopener">{local.instagram}</a>
         </p>
       ) : null}
-      {local.site ? (
+      {linkExterno(local.site) ? (
         <p style={{ margin: 0, fontSize: 14 }}>
-          {t.site}: <a href={local.site} target="_blank" rel="noopener">{local.site}</a>
+          {t.site}: <a href={linkExterno(local.site)} target="_blank" rel="noopener noreferrer">{textoDoLink(local.site)}</a>
         </p>
       ) : null}
 

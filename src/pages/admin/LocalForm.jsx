@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { supabase, BUCKET_MIDIA, urlImagem } from '../../lib/supabase.js';
 import { enviarImagem, nomeUnico } from '../../lib/imagens.js';
-import { gerarSlug, inicial, linkWhatsApp } from '../../lib/utils.js';
+import { gerarSlug, inicial, linkWhatsApp, linkExterno } from '../../lib/utils.js';
 import { mensagemAmigavel } from '../../lib/erros.js';
 import { lerLinkGoogleMaps } from '../../lib/mapsLink.js';
 
@@ -292,7 +292,7 @@ export default function LocalForm() {
         whatsapp: whatsappLimpo || null,
         telefone: form.telefone.trim() || null,
         instagram: form.instagram.trim() || null,
-        site: form.site.trim() || null,
+        site: form.site.trim() ? linkExterno(form.site) || form.site.trim() : null, // coloca o https:// se faltar
         endereco: form.endereco.trim() || null,
         latitude: lat,
         longitude: lng,
