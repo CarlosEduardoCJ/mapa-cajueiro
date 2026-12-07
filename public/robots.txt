@@ -1,0 +1,3 @@
+# O site público pode aparecer no Google. O painel da equipe não.
+User-agent: *
+Disallow: /admin
