@@ -110,6 +110,18 @@ textarea {
   margin: 0;
 }
 
+.etiqueta-destaque {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #18324F;
+  background: #F7C21A;
+  border-radius: 999px;
+  padding: 2px 9px;
+}
 .etiqueta-demo {
   align-self: flex-start;
   font-size: 11px;
@@ -2183,6 +2195,14 @@ textarea {
    Com o mapa inteiro na tela o logo é um ponto de 18 px (não amontoa); ao aproximar cresce até 46 px. */
 .mapa-leaflet-raiz.mapa-publico .marcador:not(.marcador-area) {
   width: max(calc(var(--tam) * var(--larg-mapa)), min(46px, calc(18px + var(--zr, 0) * 11px)));
+}
+/* Destaque pago: o logo fica maior (fator escolhido em /admin/destaques, --esc-destaque) e ganha um anel amarelo */
+.mapa-leaflet-raiz.mapa-publico .marcador.marcador-destaque:not(.marcador-area) {
+  width: calc(max(calc(var(--tam) * var(--larg-mapa)), min(46px, calc(18px + var(--zr, 0) * 11px))) * var(--esc-destaque, 1.4));
+}
+.mapa-publico .marcador.marcador-destaque .marcador-logo,
+.mapa-publico .marcador.marcador-destaque .marcador-pino {
+  box-shadow: 0 0 0 3px #F7C21A, 0 4px 12px rgba(0, 0, 0, .25);
 }
 @media (max-width: 599px), (pointer: coarse) {
   .mapa-leaflet-raiz.mapa-publico .marcador-area::before {

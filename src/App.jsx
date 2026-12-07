@@ -28,6 +28,7 @@ const PaginaInicioAdmin = lazy(() => import('./pages/admin/PaginaInicio.jsx'));
 const Usuarios = lazy(() => import('./pages/admin/Usuarios.jsx'));
 const Historico = lazy(() => import('./pages/admin/Historico.jsx'));
 const Configuracoes = lazy(() => import('./pages/admin/Configuracoes.jsx'));
+const Destaques = lazy(() => import('./pages/admin/Destaques.jsx'));
 const Backup = lazy(() => import('./pages/admin/Backup.jsx'));
 const EventosAdminLista = lazy(() => import('./pages/admin/ConteudoRotas.jsx').then((m) => ({ default: m.EventosAdminLista })));
 const EventosAdminForm = lazy(() => import('./pages/admin/ConteudoRotas.jsx').then((m) => ({ default: m.EventosAdminForm })));
@@ -68,6 +69,7 @@ export default function App() {
           <Route path="locais/:id" element={<LocalForm />} />
           <Route path="mapa" element={<EditorMapa />} />
           <Route path="categorias" element={<Categorias />} />
+          <Route path="destaques" element={<Destaques />} />
           <Route path="eventos" element={<EventosAdminLista />} />
           <Route path="eventos/novo" element={<EventosAdminForm />} />
           <Route path="eventos/:id" element={<EventosAdminForm />} />

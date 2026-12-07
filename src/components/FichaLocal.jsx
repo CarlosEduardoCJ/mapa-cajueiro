@@ -1,5 +1,6 @@
 // Ficha de um local: logo, fotos, descrição, serviços, contatos e como chegar.
 // Usada tanto no modal do mapa quanto na página própria do local.
+import SeloDestaque from './SeloDestaque.jsx';
 import { Link } from 'react-router-dom';
 import { IconeInstagram, IconeLocal, IconeSeta, IconeWhatsApp } from './Icones.jsx';
 import { useIdioma } from '../i18n/IdiomaContext.jsx';
@@ -34,6 +35,7 @@ export default function FichaLocal({ detalhe, mostrarVerNoMapa = false }) {
           <h2 style={{ margin: 0, fontSize: 24, fontWeight: 800, color: '#18324F' }}>{local.nome}</h2>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
             <span style={{ fontSize: 14, color: '#1A5FB4', fontWeight: 700 }}>{nomeCategoria(local, lang)}</span>
+            <SeloDestaque local={local} />
             {local.eh_demonstracao ? <span className="etiqueta-demo">{t.demonstracao}</span> : null}
           </div>
         </div>

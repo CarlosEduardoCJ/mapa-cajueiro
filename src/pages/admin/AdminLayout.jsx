@@ -17,6 +17,7 @@ const ICONES = {
   config: <><circle cx="12" cy="12" r="3" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2" /></>,
   usuarios: <><circle cx="9" cy="8" r="4" /><path d="M2 21c0-4 3-6 7-6s7 2 7 6M16 4a4 4 0 0 1 0 8M22 21c0-3-1.5-5-4-6" /></>,
   historico: <><path d="M3 12a9 9 0 1 0 3-6.7" /><path d="M3 4v4h4M12 7v5l3 2" /></>,
+  destaque: <path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3z" />,
   backup: <><path d="M12 3v12M7 10l5 5 5-5M4 19h16" /></>,
   sair: <><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" /></>,
   menu: <><path d="M4 7h16M4 12h16M4 17h16" /></>,
@@ -67,6 +68,7 @@ export default function AdminLayout() {
       itens: [
         { to: '/admin/locais', rotulo: 'Locais', icone: 'locais', ok: podeUsar('locais') },
         { to: '/admin/mapa', rotulo: 'Mapa', icone: 'mapa', ok: podeUsar('mapa') },
+        { to: '/admin/destaques', rotulo: 'Destaques', icone: 'destaque', ok: podeUsar('locais') || podeUsar('configuracoes') },
         { to: '/admin/categorias', rotulo: 'Categorias', icone: 'categorias', ok: podeUsar('categorias') || podeUsar('traducoes') },
         { to: '/admin/eventos', rotulo: 'Eventos', icone: 'eventos', ok: podeUsar('eventos') },
         { to: '/admin/noticias', rotulo: 'Notícias', icone: 'noticias', ok: podeUsar('noticias') },

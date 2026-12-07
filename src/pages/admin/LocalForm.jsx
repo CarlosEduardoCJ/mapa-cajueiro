@@ -25,6 +25,8 @@ const VAZIO = {
   horario_funcionamento: '',
   status: 'rascunho',
   destaque: false,
+  destaque_inicio: '',
+  destaque_fim: '',
   eh_demonstracao: false,
   descricao: '',
   servicos: '',
@@ -156,6 +158,8 @@ export default function LocalForm() {
       horario_funcionamento: local.horario_funcionamento || '',
       status: local.status || 'rascunho',
       destaque: Boolean(local.destaque),
+      destaque_inicio: local.destaque_inicio || '',
+      destaque_fim: local.destaque_fim || '',
       eh_demonstracao: Boolean(local.eh_demonstracao),
       descricao: trad?.descricao || '',
       servicos: (trad?.servicos || []).join(', '),
@@ -273,6 +277,11 @@ export default function LocalForm() {
       if (!window.confirm('Este local está publicado e vai sair do site. Deseja continuar?')) return;
     }
 
+    // Período do destaque: o fim não pode ser antes do início (o banco também confere)
+    if (form.destaque && form.destaque_inicio && form.destaque_fim && form.destaque_fim < form.destaque_inicio) {
+      return erroEm('publicacao', 'Destaque: a data de fim não pode ser antes da data de início.');
+    }
+
     setSalvando(true);
     try {
       const dados = {
@@ -290,6 +299,8 @@ export default function LocalForm() {
         horario_funcionamento: form.horario_funcionamento.trim() || null,
         status: statusFinal,
         destaque: form.destaque,
+        destaque_inicio: form.destaque && form.destaque_inicio ? form.destaque_inicio : null,
+        destaque_fim: form.destaque && form.destaque_fim ? form.destaque_fim : null,
         eh_demonstracao: form.eh_demonstracao,
       };
 
@@ -635,13 +646,32 @@ export default function LocalForm() {
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 18 }}>
             <label className="caixa-marcar">
               <input type="checkbox" checked={form.destaque} onChange={(e) => mudar('destaque', e.target.checked)} />
-              Destaque (aparece na página inicial)
+              Destaque pago (selo, logo maior no mapa e primeiro nas listas)
             </label>
             <label className="caixa-marcar" style={{ color: '#7A5600' }}>
               <input type="checkbox" checked={form.eh_demonstracao} onChange={(e) => mudar('eh_demonstracao', e.target.checked)} />
               É dado de demonstração
             </label>
           </div>
+
+          {form.destaque ? (
+            <div className="cartao" style={{ background: '#FFF8DC', boxShadow: 'none', display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <strong style={{ fontSize: 15 }}>Período do destaque</strong>
+              <span style={{ fontSize: 13, color: '#4A6380' }}>
+                O destaque só aparece no site entre essas datas. Deixe em branco para não ter limite. Quando passar a data de fim, o destaque sai sozinho.
+              </span>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 14 }}>
+                <label className="campo" style={{ flex: '1 1 160px' }}>
+                  Começa em
+                  <input type="date" value={form.destaque_inicio} onChange={(e) => mudar('destaque_inicio', e.target.value)} />
+                </label>
+                <label className="campo" style={{ flex: '1 1 160px' }}>
+                  Termina em (último dia)
+                  <input type="date" value={form.destaque_fim} min={form.destaque_inicio || undefined} onChange={(e) => mudar('destaque_fim', e.target.value)} />
+                </label>
+              </div>
+            </div>
+          ) : null}
 
           <h3 style={{ margin: '10px 0 0', fontSize: 16 }}>Como vai aparecer no site</h3>
           <PreviaFicha
