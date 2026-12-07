@@ -1,8 +1,15 @@
 # MAPA CAJUEIRO — instruções para o Claude Code
 
-Leia este arquivo inteiro antes de escrever código. Ele resume o contexto do projeto e as decisões já tomadas (atualizado em 04/12/2026).
+Leia este arquivo inteiro antes de escrever código. Ele resume o contexto do projeto e as decisões já tomadas (atualizado em 07/12/2026). O documento antigo "contexto geral" (que falava em Lovable/Emergent) está **desatualizado**: vale este arquivo.
 
 ---
+
+## 0. Situação atual
+
+- O site está **pronto e no ar**: https://mapa-cajueiro-nu.vercel.app (`/pt`, `/en`, `/es`). O responsável considerou o projeto finalizado em 07/12/2026; daqui para frente são **atualizações**.
+- Repositório: https://github.com/CarlosEduardoCJ/mapa-cajueiro (**público**, para portfólio). A `main` é protegida: toda mudança entra por **pull request** (sem aprovação obrigatória).
+- Fluxo de trabalho: criar branch → commit → PR → a Vercel gera uma **prévia** (`mapa-cajueiro-git-<branch>-eduardo-db95.vercel.app`, exige login da Vercel) → o responsável testa e mescla → a Vercel publica a `main` sozinha.
+- GitHub, Supabase e Vercel são contas do responsável. O projeto foi feito numa conta do Claude que **não é dele**; ele vai continuar na conta própria.
 
 ## 1. O que é o projeto
 
@@ -19,26 +26,28 @@ O site público não exige login. Comerciantes **não** têm conta: eles pedem a
 
 ## 2. Como trabalhar com o responsável
 
-O responsável (Eduardo) e a Ana Júlia (front-end) estão **aprendendo**. Eles não têm experiência prévia com programação.
+O responsável (Eduardo / Carlos Eduardo) e a Ana Júlia (front-end) estão **aprendendo**. Eles não têm experiência prévia com programação. A Ana Júlia é consultada antes de mudanças visuais no site.
 
 - Explique as decisões em português simples, sem jargão desnecessário.
 - Trabalhe em etapas pequenas; ao fim de cada etapa diga **como testar** e **o que deveria aparecer**.
-- Teste de verdade antes de dizer que algo funciona (rode o build e abra no navegador).
+- Teste de verdade antes de dizer que algo funciona (build/prévia da Vercel e abrir no navegador).
 - Não invente que algo foi implementado.
 - Mostre riscos e questione premissas frágeis; não concorde automaticamente.
 - Antes de mudar uma decisão deste arquivo, explique benefícios, custos, riscos e retrabalho.
 - Faça uma pergunta direta quando faltar informação essencial; não faça muitas de uma vez.
 - Comente o código em português nos trechos importantes.
+- Quando ele disser "só altere X", não mexa em mais nada.
 
 ## 3. Decisões tomadas
 
 | Item | Decisão |
 |---|---|
-| Front-end | **React + Vite**, em **JavaScript** (JSX), com CSS próprio usando variáveis. Sem TypeScript por enquanto, para facilitar o aprendizado |
-| Rotas | `react-router-dom` |
+| Front-end | **React 19 + Vite 8**, em **JavaScript** (JSX), com CSS próprio usando variáveis (`src/styles/global.css`). Sem TypeScript |
+| Rotas | `react-router-dom` 7 |
+| Mapa | **Leaflet** + `react-leaflet` com tiles próprios |
 | Back-end | **Supabase** (PostgreSQL, Auth, Storage, RLS). **Sem servidor próprio** |
 | Hospedagem | **Vercel** (gratuita), publicada a partir do GitHub |
-| Código | GitHub da equipe |
+| Código | GitHub `CarlosEduardoCJ/mapa-cajueiro` |
 | Lovable | **Descartado** (não aproveitava o design e não há plano pago). Não sugerir de volta |
 | Emergent | Não faz parte da arquitetura |
 
@@ -46,13 +55,13 @@ Não manter dois back-ends. Tudo passa pelo Supabase.
 
 ## 4. Supabase (já criado e configurado)
 
-- Projeto: `mapa-cajueiro` — id `ltptfodjglcidxpsiada` — região São Paulo (`sa-east-1`) — plano gratuito.
-- URL e chave pública ficam em `.env.local` (`VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`). `.env.local` **não** vai para o GitHub.
-- **Nunca** use a chave `service_role` (ou secret) no front-end nem a coloque no código.
+- Projeto: `mapa-cajueiro` — id `ltptfodjglcidxpsiada` — região São Paulo (`sa-east-1`) — plano gratuito. O responsável tem uma **segunda conta própria como dona** da organização no Supabase.
+- URL e chave pública ficam em `.env.local` (`VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`) e nas variáveis de ambiente da Vercel. `.env.local` **não** vai para o GitHub. A chave publishable é pública por natureza (vai para o navegador); quem protege os dados é o RLS.
+- **Nunca** use a chave `service_role` (ou secret) no front-end, no código, em segredo do GitHub ou no chat.
 
 ### O banco já existe — não recrie
 
-Todas as migrações em `supabase/migrations/` **já foram aplicadas** no projeto. Elas estão aqui como registro e documentação. Qualquer mudança nova no banco deve ser uma **nova migração** (novo arquivo com data maior), explicada ao responsável antes de aplicar. Nunca apague tabelas ou dados sem pedir.
+Todas as migrações em `supabase/migrations/` **já foram aplicadas** no projeto (a última é `20261207180000_codigo_no_celular.sql`). Elas estão aqui como registro. Qualquer mudança nova no banco deve ser uma **nova migração** (novo arquivo com data maior), explicada ao responsável antes de aplicar. Nunca apague tabelas ou dados sem pedir.
 
 ### Tabelas (schema `public`)
 
@@ -60,37 +69,42 @@ Todas as migrações em `supabase/migrations/` **já foram aplicadas** no projet
 |---|---|
 | `perfis` | Pessoas do `/admin` (id = `auth.users.id`), `papel` = `admin` ou `editor`, `ativo` |
 | `permissoes_editor` | Módulos liberados para cada editor: `locais`, `mapa`, `categorias`, `eventos`, `noticias`, `inicio`, `midia`, `traducoes`, `configuracoes` |
-| `configuracoes` | Chave/valor (`jsonb`). `publico = true` pode ser lido pelo site. Já tem `whatsapp_suporte = "5586999933162"` |
-| `categorias` + `categorias_traducoes` | Categorias com `tipo` (`estabelecimento` / `ponto_turistico`), `ordem`, `ativo`. 15 já cadastradas, só em PT |
-| `locais` | **Estabelecimentos e pontos turísticos juntos** (campo `tipo`). Contatos, endereço, `latitude`/`longitude` reais, `status` (`rascunho`/`publicado`/`inativo`), `destaque` + `destaque_inicio`/`destaque_fim` (período do destaque pago), `eh_demonstracao`, `logo_path` |
+| `configuracoes` | Chave/valor (`jsonb`). `publico = true` pode ser lido pelo site. Chaves: `whatsapp_suporte` (`"5586999933162"`), `destaque`, `sobre` |
+| `categorias` + `categorias_traducoes` | 15 categorias com `tipo` (`estabelecimento` / `ponto_turistico`), `ordem`, `ativo`: pousadas, hoteis, restaurantes, bares, padarias, cafes, mercantis, lojas, farmacias, servicos, outros (estabelecimentos) e praias, natureza, cultura, passeios (pontos turísticos) |
+| `locais` | **Estabelecimentos e pontos turísticos juntos** (campo `tipo`). Contatos (`whatsapp`, `telefone`, `instagram`, `site`, `cardapio_url`), `endereco`, `latitude`/`longitude` reais, `horario_funcionamento`, `status` (`rascunho`/`publicado`/`inativo`), `destaque` + `destaque_inicio`/`destaque_fim`, `eh_demonstracao`, `logo_path`, `criado_por`/`atualizado_por` |
 | `locais_traducoes` | Por idioma: `descricao`, `servicos` (array), `informacoes_uteis`, `revisado` |
-| `fotos` | Galeria de cada local (`path`, `ordem`) |
-| `mapas` | Imagem do mapa ilustrado (`imagem_path`, `largura`, `altura`). **Só um `ativo` por vez** |
-| `marcadores` | Posição **visual** do local no mapa: `x`, `y` entre 0 e 1, `tamanho` (fração da largura), `ativo` |
+| `fotos` | Galeria de cada local (`path`, `legenda`, `ordem`) |
+| `mapas` | Registro do mapa (`imagem_path`, `largura`, `altura`). **Só um `ativo` por vez**. Continua necessário: os marcadores pertencem ao mapa ativo |
+| `marcadores` | Posição **visual** do local no mapa: `x`, `y` entre 0 e 1, `tamanho` (fração da largura), `ativo`, `estilo` (logo ou área invisível) |
 | `eventos` + `eventos_traducoes` | Agenda |
 | `noticias` + `noticias_traducoes` | Notícias |
 | `banners` + `banners_traducoes` | Banners da página inicial |
 | `secoes_inicio` | Ordem e visibilidade das seções da página inicial |
 | `historico` | Preenchido **automaticamente** por gatilhos em todas as tabelas acima (quem, o quê, antes, depois) |
 
-Gatilhos automáticos: `atualizado_em` em todas; `criado_por`/`atualizado_por` em `locais`.
+Gatilhos automáticos: `atualizado_em` em todas; `criado_por`/`atualizado_por` em `locais`; `registrar_historico` em todas.
+
+Conteúdo em 07/12/2026: 18 locais publicados (14 estabelecimentos, 4 pontos turísticos), nenhum de demonstração; traduções EN/ES existem mas **nenhuma revisada** (`revisado = false`).
 
 ### Segurança (RLS ligada em todas as tabelas)
 
 - Visitante (`anon`) lê **apenas** o que está publicado/ativo (locais publicados, marcadores ativos de locais publicados no mapa ativo, categorias ativas, configurações públicas etc.).
 - Logado (`authenticated`) só altera os módulos permitidos, conferido por `public.eh_admin()` e `public.pode('<modulo>')`. Admin pode tudo.
 - `historico` só o admin lê; ninguém escreve direto.
-- **Código no celular (MFA/TOTP)**: quem ativa em `/admin/seguranca` passa a precisar do código de 6 números depois da senha. A regra está no banco: `eh_admin()` e `pode()` chamam `public.codigo_ok()`, que só libera login `aal2` para contas com código ativo (contas sem código continuam com a senha). Perdeu o celular: remover o fator no painel do Supabase (Authentication → Users → conta → MFA).
-- A interface pode esconder botões conforme a permissão (chamando `eh_admin` / `pode` via RPC), mas **a proteção real é o banco**. Nunca confie só na tela.
+- **Código no celular (MFA/TOTP)**: quem ativa em `/admin/seguranca` passa a precisar do código de 6 números (Google Authenticator / Microsoft Authenticator) depois da senha. A regra está no banco: `eh_admin()` e `pode()` chamam `public.codigo_ok()`, que só libera login `aal2` para contas com código ativo (contas sem código continuam só com a senha). **A conta admin do responsável já usa o código.** Perdeu o celular: remover o fator no painel do Supabase (Authentication → Users → conta → MFA).
+- Cadastro público de contas **desligado** no Supabase ("Allow new users to sign up" desmarcado). Manter assim. Hoje só existe uma conta no Auth (a do responsável, admin).
+- A interface esconde botões conforme a permissão, mas **a proteção real é o banco**. Nunca confie só na tela.
+- "Leaked password protection" do Supabase só existe no plano pago (o aviso do `get_advisors` continua; é esperado). Os avisos de `eh_admin`/`pode` executáveis por `authenticated` também são esperados (a tela usa via RPC).
+- Decisão do responsável: **não** aplicar o "reforço de permissões" (revogar grants de escrita do `anon`) — o RLS já bloqueia. Rascunho existiu, não foi aplicado.
 
 ### Storage
 
-- Bucket **`midia`**, público para leitura. Envio/alteração/remoção só pela equipe logada com permissão.
+- Bucket **`midia`**, público para leitura (visitante não lista arquivos). Envio/alteração/remoção só pela equipe logada com permissão.
 - Limite de 5 MB por arquivo; apenas `image/jpeg`, `image/png`, `image/webp` (SVG proibido).
-- **Comprimir e redimensionar no navegador antes do envio** (`browser-image-compression`, máx. ~1600 px, WebP). O plano gratuito tem só 1 GB. O desenho do mapa **não** passa pelo Storage (ver seção 6).
-- Organizar caminhos: `locais/<id>/logo.webp`, `locais/<id>/fotos/<uuid>.webp`, `mapas/<id>.webp`, `banners/<id>.webp`, `eventos/<id>.webp`, `noticias/<id>.webp`.
+- **Comprimir e redimensionar no navegador antes do envio** (`browser-image-compression`, máx. ~1600 px, WebP, `useWebWorker: false` — ver seção 8.0). O plano gratuito tem só 1 GB.
+- Caminhos: `locais/<id>/logo.webp`, `locais/<id>/fotos/<uuid>.webp`, `mapas/<id>.webp`, `banners/<id>.webp`, `eventos/<id>.webp`, `noticias/<id>.webp`.
 
-### Primeiro administrador
+### Contas do painel
 
 A conta do responsável já existe e é admin. O e-mail dela **não** fica escrito aqui (o repositório é público e isso facilitaria golpes). Uma conta nova é criada pelo painel do Supabase (Authentication → Users → convite) — a senha **nunca** passa pelo chat. Depois de aceita, o perfil é criado com (troque `EMAIL_DA_PESSOA`):
 
@@ -99,11 +113,13 @@ insert into public.perfis (id, nome, papel)
 select id, 'Nome da pessoa', 'editor' from auth.users where email = 'EMAIL_DA_PESSOA';
 ```
 
-O cadastro público de contas está **desligado** no Supabase (Authentication → Sign In / Providers → "Allow new users to sign up" desmarcado). Manter assim.
+Os módulos do editor são liberados em `/admin/usuarios` (Pessoas e acessos).
 
 ### Limites do plano gratuito
 
-500 MB de banco, 1 GB de arquivos, projeto **pausa após 1 semana sem uso**, **sem backup automático** (criar rotina de exportação na entrega 5).
+500 MB de banco, 1 GB de arquivos, projeto **pausa após 1 semana sem uso**, **sem backup automático**.
+- Contra a pausa: o GitHub Actions `.github/workflows/manter-supabase-acordado.yml` lê uma configuração pública a cada 3 dias (segredos `SUPABASE_URL` e `SUPABASE_PUBLISHABLE_KEY` no repositório; `permissions: {}`). O GitHub desliga robôs agendados após 60 dias sem atividade no repositório — se acontecer, reativar na aba Actions.
+- Backup: tela `/admin/backup` ("Cópia de segurança", só admin) baixa um `.json` com todas as tabelas de conteúdo. Fazer cerca de 1 vez por mês e antes de mudanças grandes. **Não inclui as imagens** do Storage nem as contas de login.
 
 ## 5. Identidade visual
 
@@ -111,107 +127,103 @@ Referências em `docs/referencias/`:
 - `pagina-inicial-aprovada.png` — **topo da página inicial aprovado** (seguir fielmente).
 - `colagem-15-telas.png` — referência das ~15 telas.
 - `logo.png` / `logo.pdf` — logo oficial "Descubra Cajueiro da Praia".
-- `mapa-ilustrado-rascunho.jpg` — primeiro rascunho do mapa (histórico; o mapa atual é o da seção 6).
+- `mapa-ilustrado-rascunho.jpg` — primeiro rascunho do mapa (histórico).
 - `logos-mapa/` — recortes dos logos que aparecem no rascunho (só referência visual).
 
-Protótipo navegável aprovado: https://claude.ai/artifact/1wwyMuGJQM4ZMwPYLrnr3h
+Protótipo navegável aprovado: https://claude.ai/artifact/1wwyMuGJQM4ZMwPYLrnr3h (fica na conta antiga do Claude; pode deixar de abrir).
 
 Tokens:
 - Azul oceano `#1A5FB4` (escuro `#1550A8`, texto `#18324F`), amarelo sol `#F7C21A`, verde WhatsApp `#25A244`, fundo claro `#F4F9FF`, cartões brancos.
 - Fontes: **Pacifico** (títulos de seção) e **Nunito** (textos e botões), **hospedadas no próprio site** com `@fontsource` (importadas em `src/main.jsx`). **Não usar Google Fonts**: ele envia o IP do visitante ao Google (LGPD). Fonte nova = novo pacote `@fontsource/...`.
 - Cantos arredondados, sombras suaves, ícones circulares para categorias, botões em pílula com altura mínima de 44 px.
-- Cabeçalho: logo, links Início / Mapa da cidade / Contato (ativo sublinhado em amarelo), botões redondos PT/EN/ES, botão verde "Suporte" com ícone do WhatsApp.
-- Topo da home: foto aérea da cidade ao fundo (`public/imagens/cidade-aerea.webp`, ou a foto do banner ativo), a **logo completa** (`public/imagens/logo-grande.webp`) no lugar do título escrito, frase curta, botões "Explorar o mapa" (amarelo) e "Falar no WhatsApp" (branco com borda verde), e o mapa ilustrado inclinado com moldura branca à direita (`public/imagens/mapa-ilustrado.webp`).
+- Cabeçalho: logo, links Início / Sobre a cidade / Turismo / Mapa da cidade / Eventos / Notícias / Contato (ativo sublinhado em amarelo), botões redondos PT/EN/ES, botão verde "Suporte" com ícone do WhatsApp.
+- Topo da home: foto aérea da cidade ao fundo (`public/imagens/cidade-aerea.webp`, ou a foto do banner ativo), a **logo completa** (`public/imagens/logo-grande.webp`) no lugar do título escrito, frase curta, botões "Explorar o mapa" (amarelo) e "Falar no WhatsApp" (branco com borda verde), e o mapa ilustrado inclinado com moldura branca à direita (`public/imagens/mapa-ilustrado.webp` — ainda é o desenho antigo; trocar só se pedirem).
+- Faixa "O que você procura?" logo abaixo do topo com botões redondos de categoria. (Uma ideia de blocos grandes coloridos estilo "Onde comer / Onde dormir" foi discutida e **cancelada**.)
 - Ícones em SVG de traço (sem emoji).
 
 ## 6. O mapa interativo (funcionalidade principal)
 
-O mapa público e o editor usam **Leaflet** (`react-leaflet`, `L.CRS.Simple`) com o **mapa ilustrado em tiles**:
-- Tiles em `public/mapa-tiles/{z}/{x}/{y}.webp` (512 px, zoom 0 a 7) e `public/mapa-tiles/meta.json` (tamanho em unidades, `tileSize`, `maxZoom`, `maxNativeZoom`, `versao`, `focoExtra`). O componente lê tudo do `meta.json` — não fixe esses valores no código.
-- O desenho é o **MAPA2** (cidade inteira), gerado em alta resolução (27.627 × 20.914 px). Ele **não** é enviado pelo painel: para mudar o desenho é preciso gerar os tiles de novo. Ao refazer os tiles, **aumente `versao` no `meta.json`** (os tiles ficam 1 ano em cache no navegador, ver `vercel.json`).
+O mapa público e o editor usam **Leaflet** (`react-leaflet`, `L.CRS.Simple`) com o **mapa ilustrado em tiles** (`src/components/MapaLeaflet.jsx`, `src/lib/tiles.js`):
+- Tiles em `public/mapa-tiles/{z}/{x}/{y}.webp` (512 px, zoom 0 a 7, 4.222 arquivos) e `public/mapa-tiles/meta.json` (`larguraUnidades` 256, `alturaUnidades` 193.7953, `tileSize`, `maxZoom`, `maxNativeZoom`, `versao`, `focoExtra` 1.53). O componente lê tudo do `meta.json` — não fixe esses valores no código.
+- O desenho atual é o **`mapa-cajueiro-completo.pdf` (dez/2026)**, imagem de 27.627 × 20.914 px, **versão 3** dos tiles. Mesmo enquadramento do desenho anterior (MAPA2), por isso os marcadores não mudaram de lugar. Ele **não** é enviado pelo painel: para mudar o desenho é preciso gerar os tiles de novo (extrair a imagem do PDF, cortar em tiles 512 px WebP). Ao refazer os tiles, **aumente `versao` no `meta.json`** (os tiles ficam 1 ano em cache, ver `vercel.json`).
 - Se o desenho mudar de enquadramento, as posições `x`/`y` dos marcadores precisam ser convertidas (ou reposicionadas no editor).
-- Tamanho dos logos no mapa público: com o mapa inteiro na tela são pontos pequenos (18 px) e crescem até 46 px ao aproximar (variável `--zr` no CSS).
-- Tela cheia: no computador e no Android usa a tela cheia do navegador (no Android tenta travar na horizontal). **No iPhone não gira** (decisão do responsável): o mapa cobre a tela em pé. Não girar o Leaflet por CSS (quebra arrasto e pinça).
-- A tabela `mapas` continua necessária: os marcadores pertencem ao mapa **ativo**, mesmo que a imagem dele não seja mais mostrada.
+- Tamanho dos logos no mapa público: com o mapa inteiro na tela são pontos pequenos (18 px) e crescem até 46 px ao aproximar (variável `--zr` no CSS). Local em destaque pago fica maior (`--esc-destaque`, padrão 1,4×).
+- Tela cheia: no computador e no Android usa a tela cheia do navegador (no Android tenta travar na horizontal). **No iPhone não gira** (decisão do responsável): o mapa cobre a tela em pé. Não girar o Leaflet por CSS (quebra arrasto e pinça). Uma tentativa de "mapa deitado" no celular foi revertida.
+- Marcadores são criados com DOM (`textContent`), nunca com HTML vindo do banco.
 
 Dois tipos de coordenada — **não confundir**:
-1. `marcadores.x`, `marcadores.y` (0–1): posição no **desenho** (fração da largura e da altura do mapa ilustrado).
+1. `marcadores.x`, `marcadores.y` (0–1): posição no **desenho**.
 2. `locais.latitude`, `locais.longitude`: posição **real**, usada no "Como chegar".
 
 Ao clicar num marcador:
-1. O mapa faz **zoom suave** até o ponto (`flyTo` do Leaflet). **Nunca afastar**: se a pessoa já está mais perto, só centraliza.
+1. O mapa faz **zoom suave** até o ponto (`flyTo`). **Nunca afastar**: se a pessoa já está mais perto, só centraliza.
 2. O fundo escurece e desfoca.
 3. Abre um **modal central** (no computador não ocupa a tela toda; no celular se adapta).
 4. Ao fechar, o mapa volta suavemente ao enquadramento anterior.
 
-Modal: logo, nome, categoria, galeria, descrição, serviços, WhatsApp, telefone, Instagram e site (só se existirem), endereço, botões **Google Maps** (`https://www.google.com/maps/dir/?api=1&destination=LAT,LNG`) e **Waze** (`https://waze.com/ul?ll=LAT,LNG&navigate=yes`), e "Atualizar informações deste local" (WhatsApp oficial com mensagem pré-preenchida com o nome do local).
+Modal (`src/components/FichaLocal.jsx`): logo, nome, categoria, selo de destaque (se pago e ativo), galeria, descrição, serviços, endereço, horário (traduzido, ver seção 7), Instagram e site (só se existirem), botões WhatsApp (**só aparece se houver número**; sem número não mostra nada), Instagram, **Google Maps** (`https://www.google.com/maps/dir/?api=1&destination=LAT,LNG`) e **Waze** (`https://waze.com/ul?ll=LAT,LNG&navigate=yes`), e "Atualizar informações deste local" (WhatsApp oficial com mensagem pré-preenchida com o nome do local).
 
-No `/admin`, o **editor do mapa** permite: clicar no mapa para posicionar um local, arrastar para mover, mudar o tamanho, ativar/desativar e remover marcadores, desfazer/refazer. Com os tiles ativos, o botão de trocar a imagem fica escondido (só aparece se não houver mapa ativo no banco).
+Links do modal (`src/lib/utils.js`):
+- `linkWhatsApp` / `numeroWhatsApp`: completa o **55** quando o número tem só DDD + 8 ou 9 dígitos e tira zero da frente (muitos cadastros vêm como `86 9xxxx-xxxx`; sem o 55 o wa.me abria número de outro país).
+- `linkExterno`: põe `https://` quando falta e só aceita http/https. Instagram usa a mesma checagem; `@perfil` vira `https://instagram.com/perfil`.
 
-O mapa deve funcionar bem no celular (pinça/arrasto ou zoom por botões).
+No `/admin`, o **editor do mapa** permite: clicar no mapa para posicionar um local, arrastar para mover, mudar o tamanho (de **1%** a 20% da largura), ativar/desativar e remover marcadores, desfazer/refazer. Com os tiles ativos, o botão de trocar a imagem fica escondido.
 
 ## 7. Páginas e rotas
 
 Públicas, com prefixo de idioma: `/pt`, `/en`, `/es` (ex.: `/pt/mapa`, `/en/mapa`).
 - Início, Mapa da cidade, Sobre, Turismo, Pontos turísticos, Hospedagem, Gastronomia, Eventos, Notícias, Contato, **Política de Privacidade** (`/:lang/privacidade`, texto em `src/i18n/privacidade.js`) e páginas de detalhe de locais/eventos/notícias.
+- Textos da interface em `src/i18n/textos.js` (PT/EN/ES).
 - O rodapé **não** tem link para o painel: a equipe entra direto por `/admin/login`.
-- Primeira visita: tela de escolha de idioma (3 botões grandes) salva no navegador; seletor também no cabeçalho. A tela de idioma não pode impedir a indexação (links compartilhados abrem direto no idioma da URL).
+- Primeira visita: tela de escolha de idioma (3 botões grandes) salva no `localStorage`; seletor também no cabeçalho. Links compartilhados abrem direto no idioma da URL.
 - Se faltar tradução, mostrar o português com um aviso curto no idioma escolhido.
-- SEO: título, descrição e metadados por página.
+- **Horário de funcionamento**: cadastrado em português; `src/lib/horario.js` (`traduzirHorario`) traduz para EN/ES com uma lista fixa de palavras (dias, "fechado", "aberto 24 horas", "e", "a", "a partir das", "até as") e mostra horas como `8:00`. Palavras fora da lista ficam em português. Também tira `**` colado no cadastro.
+- SEO: título, descrição e metadados por página (`src/lib/seo.js`).
+- **Google**: o site está **liberado para indexação** (sem `noindex` no `index.html`). O `/admin` fica fora das buscas (`public/robots.txt` com `Disallow: /admin` e cabeçalho `X-Robots-Tag: noindex, nofollow`). Propriedade verificada no **Google Search Console** (prefixo de URL `https://mapa-cajueiro-nu.vercel.app/`) pelo arquivo `public/google7e4342b4e0cd628d.html` — **não apagar esse arquivo**. Ideia pendente: criar `sitemap.xml`.
 
-Administrativas: `/admin` (login), com Dashboard, Locais, Mapa e marcadores, Categorias, Eventos, Notícias, Página inicial e banners, Imagens, Traduções, Usuários e permissões, Histórico, Configurações. Rotas privadas protegidas; menus conforme permissão.
+Administrativas (`src/pages/admin/`, menu conforme permissão): Início (Dashboard), Locais, Mapa, Destaques, Categorias, Eventos, Notícias, Página inicial, Sobre a cidade, Configurações, Pessoas e acessos (só admin), Histórico (só admin), Cópia de segurança (só admin), **Segurança da conta** (todos). Login em `/admin/login`; quem tem código ativo vê a tela "Código de acesso" (`CodigoLogin.jsx`) depois da senha.
 
 ## 8. Regras do conteúdo
 
 - **Não inventar** avaliações, estrelas, estatísticas, endereços, telefones, eventos ou informações comerciais.
 - Dados de teste devem ter `eh_demonstracao = true` e aparecer identificados como demonstração.
-- Os nomes do mapa de rascunho (Óptica Lu, Mercantil, CL, Mix Utilidades, Consult Farma, Diva, padaria) **não** são estabelecimentos confirmados.
 - Suporte **só por WhatsApp** (`+55 86 99993-3162`, `https://wa.me/5586999933162`). **Não criar formulário** de contato/suporte nem mensagens internas. O número vem de `configuracoes`, nunca fixo no código.
-- **Destaque pago**: o local só fica em destaque com `destaque = true` e hoje dentro de `destaque_inicio`/`destaque_fim` (regra em `src/lib/destaque.js`, função `destaqueAtivo`). Aparência (selo "Destaque"/"Patrocinado", tamanho do logo no mapa, ordem nas listas) vem de `configuracoes`, chave `destaque`, editada em `/admin/destaques`. Destaque pago **sempre** aparece com selo para o visitante (não esconder que é pago) e nunca ganha estrelas ou avaliação inventada.
+- **Destaque pago**: o local só fica em destaque com `destaque = true` e hoje dentro de `destaque_inicio`/`destaque_fim` (regra em `src/lib/destaque.js`, função `destaqueAtivo`). Aparência (selo "Destaque"/"Patrocinado", tamanho do logo no mapa, ordem nas listas) vem de `configuracoes`, chave `destaque` (hoje: rótulo "patrocinado", selo ligado, logo 1,4×, primeiro nas listas), editada em `/admin/destaques`. Destaque pago **sempre** aparece com selo para o visitante e nunca ganha estrelas ou avaliação inventada. Preço ainda não definido (faixa conversada: R$ 30 a R$ 90/mês, com teste grátis). Hoje nenhum local está em destaque.
 - Traduções EN/ES precisam de revisão humana (campo `revisado`); não apresentar tradução automática como oficial.
-- Não inventar fatos históricos sobre a cidade na página Sobre: deixar o texto editável pelo painel.
+- Não inventar fatos históricos sobre a cidade na página Sobre: o texto é editável pelo painel.
 
 ## 8.0 Cabeçalhos de segurança (vercel.json)
 
-- O `vercel.json` manda cabeçalhos de segurança para todas as páginas: **CSP** (lista de onde o navegador pode carregar scripts, imagens e conexões), proibição de abrir o site dentro de outro site (`frame-ancestors 'none'` / `X-Frame-Options`), `nosniff`, `Referrer-Policy` e `Permissions-Policy`.
-- A CSP só libera o próprio site e o Supabase (`https://ltptfodjglcidxpsiada.supabase.co`). **Qualquer serviço externo novo** (ex.: captcha Turnstile, outro projeto Supabase, vídeo incorporado) **precisa ser liberado na CSP**, senão o navegador bloqueia. Teste na prévia da Vercel antes de mesclar.
+- O `vercel.json` manda cabeçalhos de segurança para todas as páginas: **CSP** (lista de onde o navegador pode carregar scripts, imagens e conexões), proibição de abrir o site dentro de outro site (`frame-ancestors 'none'` / `X-Frame-Options: DENY`), `nosniff`, `Referrer-Policy`, `Permissions-Policy` (câmera, microfone, localização e pagamento desligados; tela cheia liberada) e `Cross-Origin-Opener-Policy`. HSTS a Vercel já manda.
+- A CSP só libera o próprio site e o Supabase (`https://ltptfodjglcidxpsiada.supabase.co`). **Qualquer serviço externo novo** (ex.: captcha Turnstile, outro projeto Supabase, vídeo incorporado) **precisa ser liberado na CSP**, senão o navegador bloqueia. Teste na prévia da Vercel antes de mesclar. (Na prévia aparece um erro da barra de comentários `vercel.live`; é esperado e não existe no site de produção.)
 - Não carregar scripts de CDN. A compressão de imagens roda sem web worker justamente para não baixar script do jsdelivr.
 
 ## 8.1 LGPD (já implementado — manter)
 
 - Controlador: Carlos Eduardo. Canal do titular: WhatsApp de suporte (vem de `configuracoes`).
 - A Política de Privacidade descreve o que o site faz **de verdade**. Se o site passar a coletar algo novo (formulário, estatísticas de visita, cookies de terceiros, mapa ou vídeo de terceiros carregado automaticamente), **atualize a política antes de publicar**.
-- Sem cookies de rastreamento nem analytics; por isso não há banner de cookies. Só o idioma fica no `localStorage`.
+- Sem cookies de rastreamento nem analytics; por isso não há banner de cookies. Só o idioma (e a sessão do login do painel) ficam no `localStorage`.
 - Nada de terceiros carregado sem clique (Google Fonts, Maps, Instagram, WhatsApp só abrem quando a pessoa clica).
-- `historico` é apagado automaticamente após 12 meses (tarefa `limpar-historico-antigo` no `pg_cron`).
+- `historico` é apagado automaticamente após 12 meses (tarefa `limpar-historico-antigo` no `pg_cron`, todo dia às 6h17 UTC).
 - Contato de comerciante só com autorização do dono; foto de pessoa só com autorização.
 
-## 9. Ordem das entregas
+## 9. GitHub
 
-Cada entrega precisa funcionar de ponta a ponta antes da próxima.
-
-1. **Base + fluxo completo de um local**
-   - Projeto Vite + React, Supabase client, rotas, layout com cabeçalho/rodapé.
-   - `/admin` com login (Supabase Auth) e proteção de rota.
-   - Cadastro de local: nome, tipo, categoria, descrição, contatos, endereço, lat/lng, logo, 2–3 fotos, status.
-   - Editor do mapa: subir a imagem do mapa e posicionar o marcador clicando.
-   - Mapa público lendo do banco, com zoom + modal + Google Maps/Waze + WhatsApp.
-   - **Teste de aceitação** (só aprovar com dados reais do banco, não estáticos): admin entra → cadastra uma pousada de demonstração com logo e fotos → informa lat/lng → posiciona o marcador → publica → a pousada aparece no site → clicar no marcador aproxima o mapa e abre o modal com os dados corretos → WhatsApp e navegação externa abrem → fechar volta ao enquadramento.
-   - Publicar na Vercel.
-2. Página inicial igual ao protótipo, com dados do banco; busca e filtros reais; Contato.
-3. Três idiomas, URLs por idioma, tela de escolha, fallback para PT.
-4. Hospedagem, Gastronomia, Turismo, Pontos turísticos, Eventos, Notícias, Sobre (páginas + cadastros).
-5. Usuários e permissões de editor, histórico, banners e seções da home, configurações, rotina de backup, revisão de segurança (`get_advisors`) e desempenho.
+- Proteção da `main`: "Require a pull request before merging" ligado, **sem** aprovação obrigatória (o próprio autor não consegue aprovar o próprio PR).
+- Dependabot (alertas e atualizações de segurança), varredura de segredos e bloqueio de push com segredos: **ligados**.
+- Segredos do Actions: `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` (só a chave pública).
+- Ao abrir PR pela linha de comando nesta configuração, usar a API REST (`gh api repos/CarlosEduardoCJ/mapa-cajueiro/pulls ...`).
+- Outros repositórios do responsável: `pi-club` (rede social de clubes escolares do Piauí; PR #1 com README e `.env` fora do GitHub ainda aberto — o `.env` só tinha a chave pública) e `python_exercicios`.
 
 ## 10. Ainda não definido (não inventar respostas)
 
-Domínio oficial; lista de estabelecimentos participantes e seus dados; posições finais dos locais no mapa; responsáveis pelas traduções (com o 3º GT); editores e permissões; divisão de funções entre as quatro pessoas; política de backup; data de lançamento; perfil oficial do Instagram.
+Domínio oficial (quando existir: configurar na Vercel, liberar na CSP se mudar algo, cadastrar no Search Console); preço do destaque pago; responsáveis pelas traduções (com o 3º GT) e revisão EN/ES; editores e permissões; divisão de funções entre as quatro pessoas; data de lançamento oficial; perfil oficial do Instagram; mapa físico impresso (A2 dobrável — fica para depois).
 
 ## 11. Manutenção
 
 Quatro pessoas mantêm o projeto após a formatura. Por isso:
 - Documentar em `README.md` como rodar, publicar e onde ficam os acessos (sem senhas).
-- Mais de um dono no GitHub, no Supabase e na Vercel.
+- Mais de um dono: hoje só o Supabase tem segunda conta dona. GitHub e Vercel estão só na conta do responsável (a Vercel gratuita não permite outro membro; se precisar, dá para publicar de novo a partir do GitHub em outra conta).
 - Nada de credenciais no repositório.
 
 ## 12. Comandos
