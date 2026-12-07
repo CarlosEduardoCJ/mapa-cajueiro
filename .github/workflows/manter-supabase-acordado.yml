@@ -1,0 +1,36 @@
+# Mantém o Supabase acordado.
+# No plano gratuito, o projeto pausa depois de 1 semana sem uso.
+# Este robô do GitHub faz uma leitura pequena no banco a cada 3 dias,
+# assim o projeto nunca fica uma semana parado.
+#
+# Precisa de dois segredos no repositório (Settings → Secrets and variables → Actions):
+#   SUPABASE_URL              → https://ltptfodjglcidxpsiada.supabase.co
+#   SUPABASE_PUBLISHABLE_KEY  → a chave pública (a mesma do .env.local, começa com sb_publishable_)
+# Nunca use a chave service_role / secret aqui.
+
+name: Manter Supabase acordado
+
+on:
+  schedule:
+    - cron: '17 12 */3 * *' # a cada 3 dias, por volta das 9h17 de Brasília
+  workflow_dispatch: # permite rodar na mão pela aba Actions, para testar
+
+jobs:
+  visitar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ler uma configuração pública
+        env:
+          URL: ${{ secrets.SUPABASE_URL }}
+          CHAVE: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+        run: |
+          if [ -z "$URL" ] || [ -z "$CHAVE" ]; then
+            echo "Faltam os segredos SUPABASE_URL e/ou SUPABASE_PUBLISHABLE_KEY."
+            exit 1
+          fi
+          # --fail faz o robô ficar vermelho (e o GitHub mandar e-mail) se o banco não responder
+          curl --fail --silent --show-error \
+            "$URL/rest/v1/configuracoes?select=chave&publico=eq.true&limit=1" \
+            -H "apikey: $CHAVE"
+          echo
+          echo "Supabase respondeu. Tudo certo."
