@@ -6,6 +6,7 @@ import { IconeInstagram, IconeLocal, IconeSeta, IconeWhatsApp } from './Icones.j
 import { useIdioma } from '../i18n/IdiomaContext.jsx';
 import { urlImagem } from '../lib/supabase.js';
 import { nomeCategoria } from '../lib/locais.js';
+import { traduzirHorario } from '../lib/horario.js';
 import { inicial, linkGoogleMaps, linkWaze, linkWhatsApp, linkExterno, textoDoLink } from '../lib/utils.js';
 
 export default function FichaLocal({ detalhe, mostrarVerNoMapa = false }) {
@@ -68,7 +69,7 @@ export default function FichaLocal({ detalhe, mostrarVerNoMapa = false }) {
         <IconeLocal />
         <span>
           <strong>{local.endereco || t.enderecoAFazer}</strong>
-          {local.horario_funcionamento ? <><br />{t.horario}: {local.horario_funcionamento}</> : null}
+          {local.horario_funcionamento ? <><br />{t.horario}: {traduzirHorario(local.horario_funcionamento, lang)}</> : null}
         </span>
       </div>
 
