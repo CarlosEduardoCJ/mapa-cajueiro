@@ -15,7 +15,10 @@ export async function comprimirImagem(arquivo, { semLimiteDeLado = false } = {})
     ...(semLimiteDeLado ? { maxSizeMB: 4.8 } : { maxWidthOrHeight: 1600 }),
     fileType: 'image/webp',
     initialQuality: 0.82,
-    useWebWorker: true,
+    // Sem "web worker": com ele a biblioteca baixa um script de outro site (cdn.jsdelivr.net),
+    // o que a política de segurança (CSP) do site bloqueia e a LGPD do projeto não permite.
+    // A compressão roda na própria página; pode travar a tela por 1–2 segundos numa foto grande.
+    useWebWorker: false,
   });
   if (comprimida.size > LIMITE_BYTES) {
     throw new Error('A imagem ficou maior que 5 MB. Escolha outra.');
