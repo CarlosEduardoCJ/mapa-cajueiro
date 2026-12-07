@@ -6,6 +6,8 @@ import { grupoDoLocal, listarLocaisPublicados, nomeCategoria } from '../lib/loca
 import { urlImagem } from '../lib/supabase.js';
 import { useTitulo } from '../lib/seo.js';
 import { inicial } from '../lib/utils.js';
+import { ordenarComDestaque, useConfigDestaque } from '../lib/destaque.js';
+import SeloDestaque from '../components/SeloDestaque.jsx';
 
 // Textos de cada página de categoria, por chave do grupo
 const TEXTOS_PAGINA = {
@@ -18,6 +20,7 @@ export default function PaginaCategoria({ grupo }) {
   const { lang, t, caminho } = useIdioma();
   const [locais, setLocais] = useState(null);
   const chaves = TEXTOS_PAGINA[grupo];
+  const configDestaque = useConfigDestaque();
   useTitulo(`${t[chaves.titulo]} — Mapa Cajueiro`);
 
   useEffect(() => {
@@ -36,7 +39,7 @@ export default function PaginaCategoria({ grupo }) {
 
       {locais && locais.length > 0 ? (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))', gap: 16 }}>
-          {locais.map((l) => (
+          {ordenarComDestaque(locais, configDestaque).map((l) => (
             <div key={l.id} className="cartao" style={{ display: 'flex', flexDirection: 'column', gap: 12, padding: 18 }}>
               <Link to={caminho(`/locais/${l.slug}`)} style={{ display: 'flex', alignItems: 'center', gap: 14, textDecoration: 'none', color: '#18324F' }}>
                 {l.logo_path ? (
@@ -49,6 +52,7 @@ export default function PaginaCategoria({ grupo }) {
                 <span style={{ display: 'flex', flexDirection: 'column', gap: 3, minWidth: 0 }}>
                   <strong style={{ fontSize: 17 }}>{l.nome}</strong>
                   <span style={{ fontSize: 13, color: '#4A6380' }}>{nomeCategoria(l, lang)}</span>
+                  <SeloDestaque local={l} />
                   {l.eh_demonstracao ? <span className="etiqueta-demo">{t.demonstracao}</span> : null}
                 </span>
               </Link>

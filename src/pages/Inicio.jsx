@@ -1,4 +1,6 @@
 // Página inicial: as seções aparecem na ordem e com a visibilidade definidas no painel ("Página inicial").
+import { destaqueAtivo, ordenarComDestaque, useConfigDestaque } from '../lib/destaque.js';
+import SeloDestaque from '../components/SeloDestaque.jsx';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import HeroFundo from '../components/HeroFundo.jsx';
@@ -46,7 +48,7 @@ export default function Inicio() {
       const [locais, banners, secoes, mapa, eventos, noticias] = await Promise.all([
         supabase
           .from('locais')
-          .select('id, slug, nome, tipo, logo_path, destaque, eh_demonstracao, categorias ( slug, categorias_traducoes ( nome, idioma ) )')
+          .select('id, slug, nome, tipo, logo_path, destaque, destaque_inicio, destaque_fim, eh_demonstracao, categorias ( slug, categorias_traducoes ( nome, idioma ) )')
           .eq('status', 'publicado')
           .order('nome'),
         supabase
@@ -91,7 +93,7 @@ export default function Inicio() {
   const blocos = dados ? {
     categorias: <SecaoCategorias key="categorias" />,
     mapa: <SecaoLocais key="mapa" titulo={t.noMapa} texto={t.toqueLocal} locais={dados.locais} />,
-    destaques: <SecaoLocais key="destaques" titulo={t.destaquesTitulo} texto={t.destaquesTexto} locais={dados.locais.filter((l) => l.destaque)} />,
+    destaques: <SecaoLocais key="destaques" titulo={t.destaquesTitulo} texto={t.destaquesTexto} locais={dados.locais.filter((l) => destaqueAtivo(l))} />,
     pontos_turisticos: <SecaoLocais key="pontos_turisticos" titulo={t.turismoTitulo} texto={t.turismoTexto} locais={dados.locais.filter((l) => grupoDoLocal(l)?.chave === 'turismo')} verMais="/turismo" />,
     hospedagem: <SecaoLocais key="hospedagem" titulo={t.hospTitulo} texto={t.hospTexto} locais={dados.locais.filter((l) => grupoDoLocal(l)?.chave === 'hosp')} verMais="/hospedagem" />,
     gastronomia: <SecaoLocais key="gastronomia" titulo={t.gastroTitulo} texto={t.gastroTexto} locais={dados.locais.filter((l) => grupoDoLocal(l)?.chave === 'gastro')} verMais="/gastronomia" />,
@@ -197,6 +199,7 @@ function SecaoCategorias() {
 // Bloco com cartões de locais (usado para mapa, destaques, turismo, hospedagem e gastronomia)
 function SecaoLocais({ titulo, texto, locais, verMais }) {
   const { lang, t, caminho } = useIdioma();
+  const configDestaque = useConfigDestaque();
   return (
     <section style={{ maxWidth: 1240, margin: '0 auto', padding: '44px 20px 8px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', gap: 12, flexWrap: 'wrap' }}>
@@ -211,7 +214,7 @@ function SecaoLocais({ titulo, texto, locais, verMais }) {
         <p className="aviso aviso-info" style={{ maxWidth: 560 }}>{t.nenhumPublicado}</p>
       ) : (
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: 16 }}>
-          {locais.map((l) => (
+          {ordenarComDestaque(locais, configDestaque).map((l) => (
             <Link
               key={l.id}
               to={caminho(`/locais/${l.slug}`)}
@@ -228,6 +231,7 @@ function SecaoLocais({ titulo, texto, locais, verMais }) {
               <span style={{ display: 'flex', flexDirection: 'column', gap: 3, minWidth: 0 }}>
                 <span style={{ fontWeight: 800, fontSize: 16 }}>{l.nome}</span>
                 <span style={{ fontSize: 13, color: '#4A6380' }}>{nomeCategoria(l, lang)}</span>
+                <SeloDestaque local={l} />
                 {l.eh_demonstracao ? <span className="etiqueta-demo">{t.demonstracao}</span> : null}
               </span>
             </Link>

@@ -1,6 +1,7 @@
 // Mapa da cidade (público): mapa ilustrado interativo (Leaflet, com tiles), marcadores lidos do banco.
 // Se os tiles não estiverem disponíveis, usa a imagem única do mapa (MapaInterativo), como antes.
 // Clicar num logo aproxima, escurece o fundo e abre a ficha. Ao fechar, volta ao enquadramento de antes.
+import { destaqueAtivo, useConfigDestaque } from '../lib/destaque.js';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useSearchParams } from 'react-router-dom';
@@ -32,6 +33,7 @@ export default function MapaCidade() {
   const { lang, t } = useIdioma();
   const [params, setParams] = useSearchParams();
   useTitulo(`${t.mapaTitulo} — Mapa Cajueiro`);
+  const configDestaque = useConfigDestaque(); // tamanho do logo dos locais em destaque
   // Tiles do mapa interativo (meta.json). Sem eles, cai para a imagem única.
   const { meta, carregando: carregandoMeta } = useMetaTiles();
   const usaTiles = Boolean(meta);
@@ -211,6 +213,8 @@ export default function MapaCidade() {
     const casa = passaFiltro(m.local);
     const pulsa = filtroAtivo && casa && m.local.id !== selecionadoId ? 'pulsa' : '';
     const fora = casa ? '' : 'fora';
+    // Destaque pago (no período): logo maior e por cima dos outros
+    const emDestaque = destaqueAtivo(m.local);
     return {
       id: m.local.id,
       chave: m.id,
@@ -220,7 +224,8 @@ export default function MapaCidade() {
       estilo: m.estilo,
       nome: m.local.nome,
       logoUrl: m.local.logo_path ? urlImagem(m.local.logo_path) : '',
-      classe: `${pulsa} ${fora}`.trim(),
+      classe: `${pulsa} ${fora} ${emDestaque ? 'marcador-destaque' : ''}`.trim(),
+      destaque: emDestaque,
       tabIndex: casa ? 0 : -1,
     };
   });
@@ -256,7 +261,7 @@ export default function MapaCidade() {
         <div
           ref={palcoRef}
           className={`tc-palco${modo === 'site' ? ' tc-site' : ''}${usaTiles ? ' tc-leaflet' : ''}`}
-          style={{ flex: '999 1 600px', minWidth: 0, '--razao': razao }}
+          style={{ flex: '999 1 600px', minWidth: 0, '--razao': razao, '--esc-destaque': configDestaque.tamanho_mapa }}
         >
           {usaTiles ? (
             <Suspense fallback={<div className="mapa-leaflet-raiz" style={{ '--razao': razao }} />}>

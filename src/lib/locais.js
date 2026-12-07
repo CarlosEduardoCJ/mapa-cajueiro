@@ -6,7 +6,7 @@ export async function listarLocaisPublicados() {
   if (!supabase) return [];
   const { data } = await supabase
     .from('locais')
-    .select('id, slug, tipo, nome, logo_path, eh_demonstracao, categorias ( slug, categorias_traducoes ( nome, idioma ) )')
+    .select('id, slug, tipo, nome, logo_path, eh_demonstracao, destaque, destaque_inicio, destaque_fim, categorias ( slug, categorias_traducoes ( nome, idioma ) )')
     .eq('status', 'publicado')
     .order('nome');
   return data || [];
@@ -55,6 +55,7 @@ export function escolherTraducao(traducoes, idioma = 'pt') {
 export const COLUNAS_LOCAL_PUBLICO = `
   id, slug, tipo, nome, logo_path, whatsapp, telefone, instagram, site,
   endereco, latitude, longitude, horario_funcionamento, eh_demonstracao,
+  destaque, destaque_inicio, destaque_fim,
   categorias ( slug, categorias_traducoes ( nome, idioma ) )
 `;
 

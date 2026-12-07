@@ -1,4 +1,4 @@
-// Configurações do site (tabela "configuracoes"). A página Sobre tem tela própria, por isso fica de fora aqui.
+// Configurações do site (tabela "configuracoes"). A página Sobre e o destaque têm telas próprias, por isso ficam de fora aqui.
 import { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase.js';
 import { mensagemAmigavel } from '../../lib/erros.js';
@@ -12,7 +12,7 @@ export default function Configuracoes() {
     supabase
       .from('configuracoes')
       .select('chave, valor, publico, descricao')
-      .neq('chave', 'sobre')
+      .not('chave', 'in', '(sobre,destaque)')
       .order('chave')
       .then(({ data, error }) => {
         if (error) setMensagem({ tipo: 'erro', texto: mensagemAmigavel(error, 'carregar as configurações') });

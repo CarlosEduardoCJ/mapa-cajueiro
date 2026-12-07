@@ -62,7 +62,7 @@ Todas as migrações em `supabase/migrations/` **já foram aplicadas** no projet
 | `permissoes_editor` | Módulos liberados para cada editor: `locais`, `mapa`, `categorias`, `eventos`, `noticias`, `inicio`, `midia`, `traducoes`, `configuracoes` |
 | `configuracoes` | Chave/valor (`jsonb`). `publico = true` pode ser lido pelo site. Já tem `whatsapp_suporte = "5586999933162"` |
 | `categorias` + `categorias_traducoes` | Categorias com `tipo` (`estabelecimento` / `ponto_turistico`), `ordem`, `ativo`. 15 já cadastradas, só em PT |
-| `locais` | **Estabelecimentos e pontos turísticos juntos** (campo `tipo`). Contatos, endereço, `latitude`/`longitude` reais, `status` (`rascunho`/`publicado`/`inativo`), `destaque`, `eh_demonstracao`, `logo_path` |
+| `locais` | **Estabelecimentos e pontos turísticos juntos** (campo `tipo`). Contatos, endereço, `latitude`/`longitude` reais, `status` (`rascunho`/`publicado`/`inativo`), `destaque` + `destaque_inicio`/`destaque_fim` (período do destaque pago), `eh_demonstracao`, `logo_path` |
 | `locais_traducoes` | Por idioma: `descricao`, `servicos` (array), `informacoes_uteis`, `revisado` |
 | `fotos` | Galeria de cada local (`path`, `ordem`) |
 | `mapas` | Imagem do mapa ilustrado (`imagem_path`, `largura`, `altura`). **Só um `ativo` por vez** |
@@ -164,6 +164,7 @@ Administrativas: `/admin` (login), com Dashboard, Locais, Mapa e marcadores, Cat
 - Dados de teste devem ter `eh_demonstracao = true` e aparecer identificados como demonstração.
 - Os nomes do mapa de rascunho (Óptica Lu, Mercantil, CL, Mix Utilidades, Consult Farma, Diva, padaria) **não** são estabelecimentos confirmados.
 - Suporte **só por WhatsApp** (`+55 86 99993-3162`, `https://wa.me/5586999933162`). **Não criar formulário** de contato/suporte nem mensagens internas. O número vem de `configuracoes`, nunca fixo no código.
+- **Destaque pago**: o local só fica em destaque com `destaque = true` e hoje dentro de `destaque_inicio`/`destaque_fim` (regra em `src/lib/destaque.js`, função `destaqueAtivo`). Aparência (selo "Destaque"/"Patrocinado", tamanho do logo no mapa, ordem nas listas) vem de `configuracoes`, chave `destaque`, editada em `/admin/destaques`. Destaque pago **sempre** aparece com selo para o visitante (não esconder que é pago) e nunca ganha estrelas ou avaliação inventada.
 - Traduções EN/ES precisam de revisão humana (campo `revisado`); não apresentar tradução automática como oficial.
 - Não inventar fatos históricos sobre a cidade na página Sobre: deixar o texto editável pelo painel.
 
