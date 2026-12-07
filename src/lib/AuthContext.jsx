@@ -10,6 +10,22 @@ export function AuthProvider({ children }) {
   const [perfil, setPerfil] = useState(null); // linha da tabela perfis
   const [modulos, setModulos] = useState([]); // módulos liberados (para editores)
   const [carregando, setCarregando] = useState(true);
+  // Código de 6 dígitos (verificação em duas etapas): quem ativou precisa digitar o código
+  // depois da senha. "precisaCodigo" fica true entre a senha e o código.
+  const [precisaCodigo, setPrecisaCodigo] = useState(false);
+  const [codigoAtivo, setCodigoAtivo] = useState(false);
+
+  // Lê do próprio login (sem ir ao servidor) se a conta tem o código ativo e se ele já foi digitado
+  async function conferirCodigo(temSessao) {
+    if (!temSessao) {
+      setPrecisaCodigo(false);
+      setCodigoAtivo(false);
+      return;
+    }
+    const { data } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+    setCodigoAtivo(data?.nextLevel === 'aal2');
+    setPrecisaCodigo(data?.nextLevel === 'aal2' && data?.currentLevel !== 'aal2');
+  }
 
   // Busca o perfil e as permissões de quem está logado
   async function carregarPerfil(usuario) {
@@ -38,12 +54,16 @@ export function AuthProvider({ children }) {
     }
     supabase.auth.getSession().then(async ({ data }) => {
       setSessao(data.session);
-      await carregarPerfil(data.session?.user);
+      await Promise.all([carregarPerfil(data.session?.user), conferirCodigo(Boolean(data.session))]);
       setCarregando(false);
     });
-    const { data: escuta } = supabase.auth.onAuthStateChange(async (_evento, nova) => {
+    const { data: escuta } = supabase.auth.onAuthStateChange((_evento, nova) => {
       setSessao(nova);
-      await carregarPerfil(nova?.user);
+      // O Supabase pede para não esperar outras chamadas dentro deste aviso; por isso o setTimeout
+      setTimeout(() => {
+        carregarPerfil(nova?.user);
+        conferirCodigo(Boolean(nova));
+      }, 0);
     });
     return () => escuta.subscription.unsubscribe();
   }, []);
@@ -59,7 +79,12 @@ export function AuthProvider({ children }) {
     await supabase.auth.signOut();
   }
 
-  const valor = { sessao, perfil, carregando, podeUsar, sair };
+  // Chamado pelas telas depois de ativar, digitar ou desativar o código
+  async function atualizarCodigo() {
+    await conferirCodigo(true);
+  }
+
+  const valor = { sessao, perfil, carregando, podeUsar, sair, precisaCodigo, codigoAtivo, atualizarCodigo };
   return <AuthContext.Provider value={valor}>{children}</AuthContext.Provider>;
 }
 
