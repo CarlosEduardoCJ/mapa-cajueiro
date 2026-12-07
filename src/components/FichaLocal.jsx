@@ -21,7 +21,7 @@ export default function FichaLocal({ detalhe, mostrarVerNoMapa = false }) {
   const textoInsta = (local.instagram || '').trim();
   const instagram = !textoInsta
     ? ''
-    : /^https?:/i.test(textoInsta)
+    : /^https?:|instagram\.com/i.test(textoInsta)
       ? linkExterno(textoInsta)
       : `https://instagram.com/${encodeURIComponent(textoInsta.replace(/^@/, ''))}`;
 

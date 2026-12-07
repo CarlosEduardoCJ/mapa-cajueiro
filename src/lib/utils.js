@@ -3,9 +3,18 @@
 // Número oficial de WhatsApp do site (usado como padrão; o valor real vem da tabela configuracoes)
 export const WHATSAPP_PADRAO = '5586999933162';
 
+// Deixa o número no formato que o wa.me exige: código do país (55) + DDD + número.
+// Muitos cadastros vêm só com DDD ("86 98185-8240") ou com zero na frente ("086..."). Sem o 55,
+// o wa.me lê "86" como código de país (China) e abre o número errado.
+export function numeroWhatsApp(numero) {
+  let n = String(numero || '').replace(/\D/g, '').replace(/^0+/, '');
+  if (n.length === 10 || n.length === 11) n = `55${n}`; // DDD + 8 ou 9 dígitos: número brasileiro
+  return n;
+}
+
 // Monta um link de WhatsApp com mensagem pronta
 export function linkWhatsApp(numero, mensagem) {
-  const n = (numero || '').replace(/\D/g, '');
+  const n = numeroWhatsApp(numero);
   if (!n) return '';
   return `https://wa.me/${n}?text=${encodeURIComponent(mensagem)}`;
 }
