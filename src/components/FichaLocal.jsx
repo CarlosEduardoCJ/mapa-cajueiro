@@ -89,11 +89,7 @@ export default function FichaLocal({ detalhe, mostrarVerNoMapa = false }) {
           <a href={linkWa} target="_blank" rel="noopener" className="btn btn-verde">
             <IconeWhatsApp size={20} /> WhatsApp
           </a>
-        ) : (
-          <span className="btn" style={{ background: '#EDEFF2', color: '#5A6573', cursor: 'default', fontSize: 14 }}>
-            {t.waNaoCadastrado}
-          </span>
-        )}
+        ) : null /* sem WhatsApp cadastrado: não mostra nada */}
         {instagram ? (
           <a href={instagram} target="_blank" rel="noopener" className="btn btn-instagram">
             <IconeInstagram size={20} /> Instagram
