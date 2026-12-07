@@ -16,11 +16,14 @@ export default function FichaLocal({ detalhe, mostrarVerNoMapa = false }) {
   const temCoordenadas = local.latitude != null && local.longitude != null;
   const linkWa = linkWhatsApp(local.whatsapp, t.msgFalarLocal(local.nome));
   const linkAtualizar = linkWhatsApp(numeroSuporte, t.msgAtualizar(local.nome));
-  const instagram = local.instagram
-    ? local.instagram.startsWith('http')
-      ? local.instagram
-      : `https://instagram.com/${local.instagram.replace('@', '')}`
-    : '';
+  // Instagram: endereço completo passa pela mesma checagem do site (só http/https);
+  // nome de usuário (@perfil) vira link do instagram.com, com o texto protegido
+  const textoInsta = (local.instagram || '').trim();
+  const instagram = !textoInsta
+    ? ''
+    : /^https?:/i.test(textoInsta)
+      ? linkExterno(textoInsta)
+      : `https://instagram.com/${encodeURIComponent(textoInsta.replace(/^@/, ''))}`;
 
   return (
     <>

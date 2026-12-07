@@ -91,12 +91,14 @@ Gatilhos automáticos: `atualizado_em` em todas; `criado_por`/`atualizado_por` e
 
 ### Primeiro administrador
 
-A conta `karlloseduardo80@gmail.com` deve ser criada pelo painel do Supabase (Authentication → Users → convite) — a senha **nunca** passa pelo chat. Depois de aceita, o perfil admin é criado com:
+A conta do responsável já existe e é admin. O e-mail dela **não** fica escrito aqui (o repositório é público e isso facilitaria golpes). Uma conta nova é criada pelo painel do Supabase (Authentication → Users → convite) — a senha **nunca** passa pelo chat. Depois de aceita, o perfil é criado com (troque `EMAIL_DA_PESSOA`):
 
 ```sql
 insert into public.perfis (id, nome, papel)
-select id, 'Administrador', 'admin' from auth.users where email = 'karlloseduardo80@gmail.com';
+select id, 'Nome da pessoa', 'editor' from auth.users where email = 'EMAIL_DA_PESSOA';
 ```
+
+O cadastro público de contas está **desligado** no Supabase (Authentication → Sign In / Providers → "Allow new users to sign up" desmarcado). Manter assim.
 
 ### Limites do plano gratuito
 
@@ -167,6 +169,12 @@ Administrativas: `/admin` (login), com Dashboard, Locais, Mapa e marcadores, Cat
 - **Destaque pago**: o local só fica em destaque com `destaque = true` e hoje dentro de `destaque_inicio`/`destaque_fim` (regra em `src/lib/destaque.js`, função `destaqueAtivo`). Aparência (selo "Destaque"/"Patrocinado", tamanho do logo no mapa, ordem nas listas) vem de `configuracoes`, chave `destaque`, editada em `/admin/destaques`. Destaque pago **sempre** aparece com selo para o visitante (não esconder que é pago) e nunca ganha estrelas ou avaliação inventada.
 - Traduções EN/ES precisam de revisão humana (campo `revisado`); não apresentar tradução automática como oficial.
 - Não inventar fatos históricos sobre a cidade na página Sobre: deixar o texto editável pelo painel.
+
+## 8.0 Cabeçalhos de segurança (vercel.json)
+
+- O `vercel.json` manda cabeçalhos de segurança para todas as páginas: **CSP** (lista de onde o navegador pode carregar scripts, imagens e conexões), proibição de abrir o site dentro de outro site (`frame-ancestors 'none'` / `X-Frame-Options`), `nosniff`, `Referrer-Policy` e `Permissions-Policy`.
+- A CSP só libera o próprio site e o Supabase (`https://ltptfodjglcidxpsiada.supabase.co`). **Qualquer serviço externo novo** (ex.: captcha Turnstile, outro projeto Supabase, vídeo incorporado) **precisa ser liberado na CSP**, senão o navegador bloqueia. Teste na prévia da Vercel antes de mesclar.
+- Não carregar scripts de CDN. A compressão de imagens roda sem web worker justamente para não baixar script do jsdelivr.
 
 ## 8.1 LGPD (já implementado — manter)
 
