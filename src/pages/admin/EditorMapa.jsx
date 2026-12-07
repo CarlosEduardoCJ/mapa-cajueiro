@@ -643,12 +643,13 @@ export default function EditorMapa() {
                 </div>
 
                 <label className="campo">
-                  Tamanho no mapa: {Math.round(marcadorAtual.tamanho * 100)}%
+                  {/* Tamanho = fração da largura do mapa (0,01 = 1%). Mostra com uma casa decimal para diferenciar 1% de 1,5% */}
+                  Tamanho no mapa: {(marcadorAtual.tamanho * 100).toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%
                   <input
                     type="range"
-                    min="0.02"
+                    min="0.01"
                     max="0.2"
-                    step="0.005"
+                    step="0.001"
                     value={marcadorAtual.tamanho}
                     disabled={!edicao}
                     className="controle-tamanho"
