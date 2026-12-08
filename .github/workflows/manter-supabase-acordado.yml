@@ -1,39 +1,34 @@
-# Mantém o Supabase acordado.
-# No plano gratuito, o projeto pausa depois de 1 semana sem uso.
-# Este robô do GitHub faz uma leitura pequena no banco a cada 3 dias,
-# assim o projeto nunca fica uma semana parado.
-#
-# Precisa de dois segredos no repositório (Settings → Secrets and variables → Actions):
-#   SUPABASE_URL              → https://ltptfodjglcidxpsiada.supabase.co
-#   SUPABASE_PUBLISHABLE_KEY  → a chave pública (a mesma do .env.local, começa com sb_publishable_)
-# Nunca use a chave service_role / secret aqui.
-
 name: Manter Supabase acordado
-
 on:
   schedule:
-    - cron: '17 12 */3 * *' # a cada 3 dias, por volta das 9h17 de Brasília
-  workflow_dispatch: # permite rodar na mão pela aba Actions, para testar
-
-# O robô não precisa mexer em nada do repositório: nenhuma permissão do GitHub
+    - cron: '17 12 * * *'
+  workflow_dispatch:
 permissions: {}
-
 jobs:
-  visitar:
+  ping:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
-      - name: Ler uma configuração pública
+      - name: Verificar disponibilidade do Supabase
         env:
-          URL: ${{ secrets.SUPABASE_URL }}
-          CHAVE: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
         run: |
-          if [ -z "$URL" ] || [ -z "$CHAVE" ]; then
-            echo "Faltam os segredos SUPABASE_URL e/ou SUPABASE_PUBLISHABLE_KEY."
+          set -euo pipefail
+          if [ -z "${SUPABASE_URL:-}" ] || [ -z "${SUPABASE_KEY:-}" ]; then
+            echo "Segredo ausente" >&2
             exit 1
           fi
-          # --fail faz o robô ficar vermelho (e o GitHub mandar e-mail) se o banco não responder
-          curl --fail --silent --show-error \
-            "$URL/rest/v1/configuracoes?select=chave&publico=eq.true&limit=1" \
-            -H "apikey: $CHAVE"
-          echo
+          resposta=$(curl --fail --silent --show-error --max-time 30 -w '\n%{http_code}' "$SUPABASE_URL/rest/v1/configuracoes?select=chave&publico=eq.true&limit=1" -H "apikey: $SUPABASE_KEY")
+          codigo_http=$(echo "$resposta" | tail -n 1)
+          corpo=$(echo "$resposta" | head -n -1)
+          echo "HTTP: $codigo_http"
+          if [ "$codigo_http" != "200" ]; then
+            echo "Codigo HTTP inesperado" >&2
+            exit 1
+          fi
+          if [ -z "$corpo" ] || [ "$corpo" = "[]" ]; then
+            echo "Resposta vazia: nenhuma linha publica retornada" >&2
+            exit 1
+          fi
           echo "Supabase respondeu. Tudo certo."
