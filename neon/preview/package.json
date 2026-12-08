@@ -1,0 +1,16 @@
+{
+  "name": "mapa-cajueiro-neon-teste",
+  "private": true,
+  "version": "0.0.1",
+  "type": "module",
+  "scripts": {
+    "build": "vite build",
+    "dev": "vite"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "1.2.2"
+  },
+  "devDependencies": {
+    "vite": "8.4.0"
+  }
+}
