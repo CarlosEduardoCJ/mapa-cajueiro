@@ -2,14 +2,61 @@ name: Manter robô acordado
 
 on:
   schedule:
-    - cron: '0 12 */7 * *'
+    - cron: '17 12 * * *'
   workflow_dispatch:
+    inputs:
+      modo:
+        description: 'Modo de execução'
+        type: choice
+        options:
+          - verificar
+          - normal
+          - testar_commit
+        default: verificar
 
 permissions:
   contents: write
 
+concurrency:
+  group: keepalive-main
+  cancel-in-progress: false
+
 jobs:
   keepalive:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
-      - uses: gautamkrishnar/keepalive-workflow@v2
+      - name: Baixar repositório
+        uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 1
+          persist-credentials: true
+
+      - name: Verificar idade do último commit
+        shell: bash
+        env:
+          MODO: ${{ inputs.modo || 'normal' }}
+        run: |
+          set -euo pipefail
+          ultimo=$(git log -1 --format=%ct)
+          agora=$(date +%s)
+          dias=$(( (agora - ultimo) / 86400 ))
+          echo "Dias desde o último commit: $dias"
+
+          if [[ "$MODO" == "verificar" ]]; then
+            echo "Teste de leitura: nenhum commit será criado."
+            exit 0
+          fi
+
+          if [[ "$MODO" != "testar_commit" && "$dias" -lt 45 ]]; then
+            echo "Repositório recente. Nenhum commit necessário."
+            exit 0
+          fi
+
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit --allow-empty -m 'chore: manutenção automática do repositório [skip ci]'
+          git push origin HEAD:refs/heads/main
+          echo 'Commit de manutenção enviado com sucesso.'
