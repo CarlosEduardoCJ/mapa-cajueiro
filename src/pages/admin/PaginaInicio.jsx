@@ -76,7 +76,7 @@ export default function PaginaInicio() {
 
       <section className="cartao" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
         <h2 style={{ margin: 0, fontSize: 18 }}>Ordem das seções</h2>
-        <p style={{ margin: 0, fontSize: 13, color: '#4A6380' }}>Use as setas para mudar a ordem. Desmarque "mostrar" para esconder uma seção.</p>
+        <p style={{ margin: 0, fontSize: 13, color: '#4A6380' }}>Use as setas para mudar a ordem. Desmarque "mostrar" para esconder uma seção. Em Eventos e Notícias, desmarcar também tira o link do menu e do rodapé.</p>
         {secoes.map((s, i) => (
           <div key={s.chave} style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', borderTop: '1px solid #EEF3FA', paddingTop: 10 }}>
             <span style={{ flex: '1 1 220px', fontWeight: 700 }}>{i + 1}. {NOMES_SECOES[s.chave] || s.chave}</span>

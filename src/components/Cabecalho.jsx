@@ -7,15 +7,17 @@ import { IDIOMAS } from '../i18n/textos.js';
 import { linkWhatsApp } from '../lib/utils.js';
 import { IconeWhatsApp } from './Icones.jsx';
 import { itensMenu } from './itensMenu.js';
+import { useSecoesOcultas } from '../lib/secoes.js';
 
 export default function Cabecalho() {
   const { lang, t, caminho, numeroSuporte } = useIdioma();
+  const ocultas = useSecoesOcultas();
   const navigate = useNavigate();
   const { pathname, search } = useLocation();
   const [menuAberto, setMenuAberto] = useState(false); // painel do celular
   const [turismoAberto, setTurismoAberto] = useState(false); // submenu do Turismo
   const linkSuporte = linkWhatsApp(numeroSuporte, t.msgSuporte);
-  const itens = itensMenu(t);
+  const itens = itensMenu(t, ocultas);
 
   // Fecha os menus ao trocar de página
   useEffect(() => {
