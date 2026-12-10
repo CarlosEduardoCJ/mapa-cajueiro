@@ -41,6 +41,28 @@ export async function POST(request) {
       }
     }
 
+    return Response.json(await copiar(caminhos));
+  } catch (erro) {
+    return Response.json({ erro: erro.message }, { status: 500 });
+  }
+}
+
+// GET TEMPORÁRIO (só durante a mudança): ?chave=...&caminhos=a,b,c
+// A chave fica na variável COPIA_IMAGENS_CHAVE da prévia. Sem a variável, recusa tudo.
+const CAMINHO_OK = /^(locais|mapas|banners|eventos|noticias)\/[A-Za-z0-9_\-/]+\.(webp|jpe?g|png)$/;
+export async function GET(request) {
+  const url = new URL(request.url);
+  const esperada = process.env.COPIA_IMAGENS_CHAVE;
+  if (!esperada || url.searchParams.get('chave') !== esperada) {
+    return Response.json({ erro: 'Não autorizado.' }, { status: 401 });
+  }
+  const lista = (url.searchParams.get('caminhos') || '').split(',').filter((c) => CAMINHO_OK.test(c) && !c.includes('..'));
+  return Response.json(await copiar(new Set(lista)));
+}
+
+// Copia cada caminho do Supabase para o Vercel Blob (mesmo caminho)
+async function copiar(caminhos) {
+  {
     const copiadas = [];
     const falhas = [];
     for (const c of caminhos) {
@@ -59,13 +81,6 @@ export async function POST(request) {
         falhas.push(`${c}: ${erro.message}`);
       }
     }
-    return Response.json({
-      total: caminhos.size,
-      copiadas: copiadas.length,
-      exemplo: copiadas[0] || null,
-      falhas,
-    });
-  } catch (erro) {
-    return Response.json({ erro: erro.message }, { status: 500 });
+    return { total: caminhos.size, copiadas: copiadas.length, exemplo: copiadas[0] || null, falhas };
   }
 }
