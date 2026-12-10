@@ -91,7 +91,7 @@ export default function Inicio() {
 
   // Cada seção vira um bloco; a ordem vem do painel
   const blocos = dados ? {
-    categorias: <SecaoCategorias key="categorias" />,
+    categorias: <SecaoCategorias key="categorias" ocultas={new Set(dados.secoes.filter((x) => x.visivel === false).map((x) => x.chave))} />,
     mapa: <SecaoLocais key="mapa" titulo={t.noMapa} texto={t.toqueLocal} locais={dados.locais} />,
     destaques: <SecaoLocais key="destaques" titulo={t.destaquesTitulo} texto={t.destaquesTexto} locais={dados.locais.filter((l) => destaqueAtivo(l))} />,
     pontos_turisticos: <SecaoLocais key="pontos_turisticos" titulo={t.turismoTitulo} texto={t.turismoTexto} locais={dados.locais.filter((l) => grupoDoLocal(l)?.chave === 'turismo')} verMais="/turismo" />,
@@ -167,7 +167,7 @@ function Topo({ banner, linkWa }) {
 }
 
 // Faixa de categorias, levemente sobreposta ao topo
-function SecaoCategorias() {
+function SecaoCategorias({ ocultas = new Set() }) {
   const { t, caminho } = useIdioma();
   return (
     <section style={{ maxWidth: 1240, margin: '-28px auto 0', padding: '0 20px', position: 'relative' }}>
@@ -182,14 +182,18 @@ function SecaoCategorias() {
               {t.grupos[chave]}
             </Link>
           ))}
-          <Link to={caminho('/eventos')} className="catb">
-            <span className="catb-icone"><IconeCategoria tipo="eventos" /></span>
-            {t.eventos}
-          </Link>
-          <Link to={caminho('/noticias')} className="catb">
-            <span className="catb-icone"><IconeCategoria tipo="noticias" /></span>
-            {t.noticias}
-          </Link>
+          {ocultas.has('eventos') ? null : (
+            <Link to={caminho('/eventos')} className="catb">
+              <span className="catb-icone"><IconeCategoria tipo="eventos" /></span>
+              {t.eventos}
+            </Link>
+          )}
+          {ocultas.has('noticias') ? null : (
+            <Link to={caminho('/noticias')} className="catb">
+              <span className="catb-icone"><IconeCategoria tipo="noticias" /></span>
+              {t.noticias}
+            </Link>
+          )}
         </div>
       </div>
     </section>

@@ -5,13 +5,15 @@ import { CHAVE_IDIOMA } from '../i18n/textos.js';
 import { linkWhatsApp } from '../lib/utils.js';
 import { IconeWhatsApp } from './Icones.jsx';
 import { itensMenu } from './itensMenu.js';
+import { useSecoesOcultas } from '../lib/secoes.js';
 
 export default function Rodape() {
   const { t, caminho, numeroSuporte } = useIdioma();
+  const ocultas = useSecoesOcultas();
   const navigate = useNavigate();
   const linkSuporte = linkWhatsApp(numeroSuporte, t.msgSuporte);
   // Mesmos links do cabeçalho, em lista simples (Turismo aparece com seus três itens)
-  const linksMenu = itensMenu(t).flatMap((item) => (item.grupo ? item.grupo : [item]));
+  const linksMenu = itensMenu(t, ocultas).flatMap((item) => (item.grupo ? item.grupo : [item]));
 
   // Mostra de novo a tela de escolha de idioma (apaga a escolha salva)
   function reverIdioma() {
