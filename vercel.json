@@ -5,7 +5,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://ltptfodjglcidxpsiada.supabase.co; font-src 'self' data:; connect-src 'self' https://ltptfodjglcidxpsiada.supabase.co wss://ltptfodjglcidxpsiada.supabase.co; worker-src 'self' blob:; manifest-src 'self'; media-src 'self'; frame-src 'none'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests"
+          "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://ltptfodjglcidxpsiada.supabase.co; font-src 'self' data:; connect-src 'self' https://ltptfodjglcidxpsiada.supabase.co wss://ltptfodjglcidxpsiada.supabase.co https://ep-plain-morning-b6r1jn9y.apirest.c-2.sa-east-1.aws.neon.tech; worker-src 'self' blob:; manifest-src 'self'; media-src 'self'; frame-src 'none'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests"
         },
         {
           "key": "X-Frame-Options",

@@ -3,12 +3,12 @@
 // algum dado novo (formulário, estatísticas de visitas, cookies de terceiros), este texto precisa mudar.
 // As versões em inglês e espanhol precisam de revisão humana antes de serem consideradas oficiais.
 
-export const ATUALIZADA_EM = '2026-12-04';
+export const ATUALIZADA_EM = '2026-12-10';
 
 export const PRIVACIDADE = {
   pt: {
     titulo: 'Política de Privacidade',
-    atualizada: 'Atualizada em 4 de dezembro de 2026',
+    atualizada: 'Atualizada em 10 de dezembro de 2026',
     intro:
       'Esta página explica, de forma simples, quais dados pessoais o Mapa Cajueiro trata, por que, com quem eles são compartilhados e como você pode exercer seus direitos previstos na Lei Geral de Proteção de Dados (LGPD, Lei nº 13.709/2018).',
     canalTitulo: 'Fale sobre seus dados',
@@ -58,7 +58,8 @@ export const PRIVACIDADE = {
           'Não vendemos nem alugamos dados pessoais. Usamos estes serviços para o site funcionar:',
         ],
         lista: [
-          'Supabase: banco de dados e contas da equipe, com servidores em São Paulo (Brasil).',
+          'Neon: banco de dados do site, com servidores em São Paulo (Brasil).',
+          'Supabase: contas da equipe, imagens e banco de dados, com servidores em São Paulo (Brasil).',
           'Vercel: hospedagem do site. A empresa fica nos Estados Unidos, então os dados técnicos da visita (como o IP) podem ser tratados fora do Brasil, nos termos dos arts. 33 a 36 da LGPD.',
         ],
         p2: [
@@ -101,7 +102,7 @@ export const PRIVACIDADE = {
   },
   en: {
     titulo: 'Privacy Policy',
-    atualizada: 'Updated on December 4, 2026',
+    atualizada: 'Updated on December 10, 2026',
     intro:
       'This page explains, in plain language, which personal data Mapa Cajueiro processes, why, who it is shared with, and how you can exercise your rights under the Brazilian General Data Protection Law (LGPD, Law No. 13,709/2018).',
     canalTitulo: 'Questions about your data',
@@ -149,7 +150,8 @@ export const PRIVACIDADE = {
         t: '6. Who data is shared with',
         p: ['We do not sell or rent personal data. We use these services to run the site:'],
         lista: [
-          'Supabase: database and team accounts, with servers in São Paulo (Brazil).',
+          'Neon: website database, with servers in São Paulo (Brazil).',
+          'Supabase: team accounts, images and database, with servers in São Paulo (Brazil).',
           'Vercel: website hosting. The company is based in the United States, so technical visit data (such as your IP) may be processed outside Brazil, under arts. 33 to 36 of the LGPD.',
         ],
         p2: [
@@ -190,7 +192,7 @@ export const PRIVACIDADE = {
   },
   es: {
     titulo: 'Política de Privacidad',
-    atualizada: 'Actualizada el 4 de diciembre de 2026',
+    atualizada: 'Actualizada el 10 de diciembre de 2026',
     intro:
       'Esta página explica, de forma sencilla, qué datos personales trata Mapa Cajueiro, para qué, con quién se comparten y cómo puede ejercer sus derechos según la Ley General de Protección de Datos de Brasil (LGPD, Ley nº 13.709/2018).',
     canalTitulo: 'Consultas sobre sus datos',
@@ -238,7 +240,8 @@ export const PRIVACIDADE = {
         t: '6. Con quién se comparten los datos',
         p: ['No vendemos ni alquilamos datos personales. Usamos estos servicios para que el sitio funcione:'],
         lista: [
-          'Supabase: base de datos y cuentas del equipo, con servidores en São Paulo (Brasil).',
+          'Neon: base de datos del sitio, con servidores en São Paulo (Brasil).',
+          'Supabase: cuentas del equipo, imágenes y base de datos, con servidores en São Paulo (Brasil).',
           'Vercel: alojamiento del sitio. La empresa está en Estados Unidos, por lo que los datos técnicos de la visita (como la IP) pueden tratarse fuera de Brasil, según los arts. 33 a 36 de la LGPD.',
         ],
         p2: [

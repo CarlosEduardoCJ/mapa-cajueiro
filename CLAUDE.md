@@ -9,6 +9,7 @@ Leia este arquivo inteiro antes de escrever código. Ele resume o contexto do pr
 - O site está **pronto e no ar**: https://mapa-cajueiro-nu.vercel.app (`/pt`, `/en`, `/es`). O responsável considerou o projeto finalizado em 07/12/2026; daqui para frente são **atualizações**.
 - Repositório: https://github.com/CarlosEduardoCJ/mapa-cajueiro (**público**, para portfólio). A `main` é protegida: toda mudança entra por **pull request** (sem aprovação obrigatória).
 - Fluxo de trabalho: criar branch → commit → PR → a Vercel gera uma **prévia** (`mapa-cajueiro-git-<branch>-eduardo-db95.vercel.app`, exige login da Vercel) → o responsável testa e mescla → a Vercel publica a `main` sozinha.
+- **Banco migrando para o Neon (desde 10/12/2026, pedido do responsável):** as tabelas passam para o Neon (São Paulo); login (com o código no celular) e imagens continuam no Supabase. Status, passo a passo e como voltar atrás: `neon/README.md`.
 - GitHub, Supabase e Vercel são contas do responsável. O projeto foi feito numa conta do Claude que **não é dele**; ele vai continuar na conta própria.
 
 ## 1. O que é o projeto
@@ -45,15 +46,17 @@ O responsável (Eduardo / Carlos Eduardo) e a Ana Júlia (front-end) estão **ap
 | Front-end | **React 19 + Vite 8**, em **JavaScript** (JSX), com CSS próprio usando variáveis (`src/styles/global.css`). Sem TypeScript |
 | Rotas | `react-router-dom` 7 |
 | Mapa | **Leaflet** + `react-leaflet` com tiles próprios |
-| Back-end | **Supabase** (PostgreSQL, Auth, Storage, RLS). **Sem servidor próprio** |
+| Back-end | Tabelas no **Neon** (Postgres em São Paulo, pela Data API; em migração, ver `neon/README.md`). Login (com código) e imagens no **Supabase**. **Sem servidor próprio** |
 | Hospedagem | **Vercel** (gratuita), publicada a partir do GitHub |
 | Código | GitHub `CarlosEduardoCJ/mapa-cajueiro` |
 | Lovable | **Descartado** (não aproveitava o design e não há plano pago). Não sugerir de volta |
 | Emergent | Não faz parte da arquitetura |
 
-Não manter dois back-ends. Tudo passa pelo Supabase.
+Banco no Neon e login/imagens no Supabase é uma divisão **de propósito** (decisão de 10/12/2026): o login do Neon ainda não tem código no celular e o armazenamento de arquivos do Neon não existe em São Paulo. Não acrescentar um terceiro serviço.
 
 ## 4. Supabase (já criado e configurado)
+
+> As **tabelas** estão migrando para o Neon (`neon/README.md`). Enquanto as variáveis `VITE_NEON_*` não estiverem em Production, o site ainda lê e grava as tabelas no Supabase. Login e imagens continuam aqui.
 
 - Projeto: `mapa-cajueiro` — id `ltptfodjglcidxpsiada` — região São Paulo (`sa-east-1`) — plano gratuito. O responsável tem uma **segunda conta própria como dona** da organização no Supabase.
 - URL e chave pública ficam em `.env.local` (`VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`) e nas variáveis de ambiente da Vercel. `.env.local` **não** vai para o GitHub. A chave publishable é pública por natureza (vai para o navegador); quem protege os dados é o RLS.
@@ -113,7 +116,7 @@ insert into public.perfis (id, nome, papel)
 select id, 'Nome da pessoa', 'editor' from auth.users where email = 'EMAIL_DA_PESSOA';
 ```
 
-Os módulos do editor são liberados em `/admin/usuarios` (Pessoas e acessos).
+Os módulos do editor são liberados em `/admin/usuarios` (Pessoas e acessos). Com o banco no Neon, o perfil é criado no Neon (passo a passo em `neon/README.md`).
 
 ### Limites do plano gratuito
 
@@ -196,7 +199,7 @@ Administrativas (`src/pages/admin/`, menu conforme permissão): Início (Dashboa
 ## 8.0 Cabeçalhos de segurança (vercel.json)
 
 - O `vercel.json` manda cabeçalhos de segurança para todas as páginas: **CSP** (lista de onde o navegador pode carregar scripts, imagens e conexões), proibição de abrir o site dentro de outro site (`frame-ancestors 'none'` / `X-Frame-Options: DENY`), `nosniff`, `Referrer-Policy`, `Permissions-Policy` (câmera, microfone, localização e pagamento desligados; tela cheia liberada) e `Cross-Origin-Opener-Policy`. HSTS a Vercel já manda.
-- A CSP só libera o próprio site e o Supabase (`https://ltptfodjglcidxpsiada.supabase.co`). **Qualquer serviço externo novo** (ex.: captcha Turnstile, outro projeto Supabase, vídeo incorporado) **precisa ser liberado na CSP**, senão o navegador bloqueia. Teste na prévia da Vercel antes de mesclar. (Na prévia aparece um erro da barra de comentários `vercel.live`; é esperado e não existe no site de produção.)
+- A CSP só libera o próprio site, o Supabase (`https://ltptfodjglcidxpsiada.supabase.co`) e a Data API do Neon (`https://ep-plain-morning-b6r1jn9y.apirest.c-2.sa-east-1.aws.neon.tech`). **Qualquer serviço externo novo** (ex.: captcha Turnstile, outro projeto Supabase, vídeo incorporado) **precisa ser liberado na CSP**, senão o navegador bloqueia. Teste na prévia da Vercel antes de mesclar. (Na prévia aparece um erro da barra de comentários `vercel.live`; é esperado e não existe no site de produção.)
 - Não carregar scripts de CDN. A compressão de imagens roda sem web worker justamente para não baixar script do jsdelivr.
 
 ## 8.1 LGPD (já implementado — manter)

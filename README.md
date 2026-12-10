@@ -30,6 +30,7 @@ Abra http://localhost:5173 no navegador.
 
 - O projeto é publicado a partir do GitHub (`main`).
 - No projeto da Vercel, em Settings → Environment Variables, cadastre `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY` com os mesmos valores do `.env.local`.
+- Banco no Neon: com `VITE_NEON_DATA_API_URL` e `VITE_NEON_TOKEN_VISITANTE` cadastradas, as tabelas vêm do Neon (login e imagens continuam no Supabase). Detalhes em `neon/README.md`.
 - Sem essas variáveis, o site publicado não consegue ler o banco.
 
 ## Acessos (sem senhas aqui)
