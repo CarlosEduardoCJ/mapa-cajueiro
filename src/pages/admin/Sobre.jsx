@@ -1,6 +1,6 @@
 // Texto da página Sobre, nos três idiomas. Fica na tabela "configuracoes" (chave "sobre").
 import { useEffect, useState } from 'react';
-import { supabase } from '../../lib/supabase.js';
+import { neon } from '../../lib/neon.js';
 import { mensagemAmigavel } from '../../lib/erros.js';
 
 export default function SobreAdmin() {
@@ -9,7 +9,7 @@ export default function SobreAdmin() {
   const [salvando, setSalvando] = useState(false);
 
   useEffect(() => {
-    supabase
+    neon
       .from('configuracoes')
       .select('valor')
       .eq('chave', 'sobre')
@@ -24,7 +24,7 @@ export default function SobreAdmin() {
     e.preventDefault();
     setSalvando(true);
     setMensagem(null);
-    const { error } = await supabase.from('configuracoes').upsert({
+    const { error } = await neon.from('configuracoes').upsert({
       chave: 'sobre',
       valor: textos,
       publico: true,

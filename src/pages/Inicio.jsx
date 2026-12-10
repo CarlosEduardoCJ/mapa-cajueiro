@@ -7,7 +7,7 @@ import HeroFundo from '../components/HeroFundo.jsx';
 import IconeCategoria from '../components/IconeCategoria.jsx';
 import { IconeSeta, IconeWhatsApp } from '../components/Icones.jsx';
 import { useIdioma } from '../i18n/IdiomaContext.jsx';
-import { supabase, urlImagem } from '../lib/supabase.js';
+import { neon, urlImagem } from '../lib/neon.js';
 import { grupoDoLocal, nomeCategoria } from '../lib/locais.js';
 import { escolherIdioma, formatarData } from '../lib/conteudo.js';
 import { useTitulo } from '../lib/seo.js';
@@ -43,29 +43,29 @@ export default function Inicio() {
   useTitulo(`Mapa Cajueiro — ${t.navInicio}`);
 
   useEffect(() => {
-    if (!supabase) return setDados({ locais: [], secoes: SECOES_PADRAO });
+    if (!neon) return setDados({ locais: [], secoes: SECOES_PADRAO });
     (async () => {
       const [locais, banners, secoes, mapa, eventos, noticias] = await Promise.all([
-        supabase
+        neon
           .from('locais')
           .select('id, slug, nome, tipo, logo_path, destaque, destaque_inicio, destaque_fim, eh_demonstracao, categorias ( slug, categorias_traducoes ( nome, idioma ) )')
           .eq('status', 'publicado')
           .order('nome'),
-        supabase
+        neon
           .from('banners')
           .select('id, imagem_path, link, banners_traducoes ( idioma, titulo, subtitulo, texto_botao )')
           .eq('ativo', true)
           .order('ordem')
           .limit(1),
-        supabase.from('secoes_inicio').select('chave, ordem, visivel').order('ordem'),
-        supabase.from('mapas').select('imagem_path').eq('ativo', true).maybeSingle(),
-        supabase
+        neon.from('secoes_inicio').select('chave, ordem, visivel').order('ordem'),
+        neon.from('mapas').select('imagem_path').eq('ativo', true).maybeSingle(),
+        neon
           .from('eventos')
           .select('id, slug, inicio, fim, eventos_traducoes ( idioma, titulo )')
           .eq('status', 'publicado')
           .order('inicio', { ascending: true })
           .limit(12),
-        supabase
+        neon
           .from('noticias')
           .select('id, slug, publicado_em, noticias_traducoes ( idioma, titulo, resumo )')
           .eq('status', 'publicado')

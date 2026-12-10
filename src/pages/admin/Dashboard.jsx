@@ -1,14 +1,14 @@
 // Início do painel: números, lista "Precisa de atenção" (locais com pendências) e atalhos.
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { supabase } from '../../lib/supabase.js';
+import { neon } from '../../lib/neon.js';
 import { useAuth } from '../../lib/AuthContext.jsx';
 import { indicesDeLocais, pendenciasDoLocal } from '../../lib/pendencias.js';
 import { mensagemAmigavel } from '../../lib/erros.js';
 
 // Conta linhas de uma tabela, com filtro opcional (usa "count" do banco, sem trazer os dados)
 async function contar(tabela, filtro = null) {
-  let consulta = supabase.from(tabela).select('*', { count: 'exact', head: true });
+  let consulta = neon.from(tabela).select('*', { count: 'exact', head: true });
   if (filtro) consulta = filtro(consulta);
   const { count, error } = await consulta;
   if (error) throw error;
@@ -36,9 +36,9 @@ export default function Dashboard() {
 
         // Lista de atenção: locais com algum aviso (sem WhatsApp, sem coordenadas, sem fotos, fora do mapa, demonstração)
         const [{ data: locais }, { data: fotos }, { data: marcadores }] = await Promise.all([
-          supabase.from('locais').select('id, nome, status, whatsapp, latitude, longitude, eh_demonstracao'),
-          supabase.from('fotos').select('local_id'),
-          supabase.from('marcadores').select('local_id, ativo'),
+          neon.from('locais').select('id, nome, status, whatsapp, latitude, longitude, eh_demonstracao'),
+          neon.from('fotos').select('local_id'),
+          neon.from('marcadores').select('local_id, ativo'),
         ]);
         const { comFoto, noMapa } = indicesDeLocais(fotos, marcadores);
         const lista = (locais || [])

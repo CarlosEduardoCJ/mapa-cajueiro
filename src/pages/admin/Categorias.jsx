@@ -1,7 +1,7 @@
 // Categorias: o nome de cada categoria em português, inglês e espanhol.
 // Traduções feitas pela equipe (sem tradução automática).
 import { useEffect, useState } from 'react';
-import { supabase } from '../../lib/supabase.js';
+import { neon } from '../../lib/neon.js';
 import { mensagemAmigavel } from '../../lib/erros.js';
 
 const IDIOMAS_ADMIN = [
@@ -18,7 +18,7 @@ export default function Categorias() {
 
   useEffect(() => {
     (async () => {
-      const { data } = await supabase
+      const { data } = await neon
         .from('categorias')
         .select('id, slug, tipo, ordem, categorias_traducoes ( nome, idioma )')
         .order('tipo')
@@ -53,7 +53,7 @@ export default function Categorias() {
       setMensagem({ tipo: 'erro', texto: 'O nome em português é obrigatório.' });
       return;
     }
-    const { error } = await supabase.from('categorias_traducoes').upsert(linhas);
+    const { error } = await neon.from('categorias_traducoes').upsert(linhas);
     setSalvandoId(null);
     setMensagem(error ? { tipo: 'erro', texto: mensagemAmigavel(error, 'salvar os nomes') } : { tipo: 'ok', texto: `Nomes de "${nomes[categoria.id].pt}" salvos.` });
   }

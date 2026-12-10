@@ -3,7 +3,6 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../../lib/AuthContext.jsx';
-import CodigoLogin from './CodigoLogin.jsx';
 
 // Ícones de traço do menu (SVG, sem emoji)
 const ICONES = {
@@ -35,7 +34,7 @@ function Icone({ nome }) {
 }
 
 export default function AdminLayout() {
-  const { sessao, perfil, carregando, podeUsar, sair, precisaCodigo, codigoAtivo } = useAuth();
+  const { sessao, perfil, carregando, podeUsar, sair } = useAuth();
   const { pathname } = useLocation();
   const [menuAberto, setMenuAberto] = useState(false); // só usado no celular
 
@@ -49,10 +48,6 @@ export default function AdminLayout() {
   }
   if (!sessao) {
     return <Navigate to="/admin/login" replace />;
-  }
-  // Senha certa, mas falta o código do celular: nada do painel aparece até digitar
-  if (precisaCodigo) {
-    return <CodigoLogin />;
   }
   if (!perfil) {
     return (
@@ -142,11 +137,6 @@ export default function AdminLayout() {
         </nav>
 
         <main className="admin-conteudo">
-          {!codigoAtivo && pathname !== '/admin/seguranca' ? (
-            <div className="aviso" style={{ marginBottom: 16 }}>
-              Sua conta ainda não usa o código no celular. <Link to="/admin/seguranca">Ativar agora</Link> deixa o painel bem mais protegido.
-            </div>
-          ) : null}
           <Outlet />
         </main>
       </div>

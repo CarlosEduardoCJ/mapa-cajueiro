@@ -2,7 +2,7 @@
 // Não há texto histórico inventado aqui.
 import { useEffect, useState } from 'react';
 import { useIdioma } from '../i18n/IdiomaContext.jsx';
-import { supabase } from '../lib/supabase.js';
+import { neon } from '../lib/neon.js';
 import { useTitulo } from '../lib/seo.js';
 
 export default function Sobre() {
@@ -11,8 +11,8 @@ export default function Sobre() {
   useTitulo(`${t.sobreTitulo} — Mapa Cajueiro`);
 
   useEffect(() => {
-    if (!supabase) return setTextos({});
-    supabase
+    if (!neon) return setTextos({});
+    neon
       .from('configuracoes')
       .select('valor')
       .eq('chave', 'sobre')

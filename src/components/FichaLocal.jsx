@@ -4,7 +4,7 @@ import SeloDestaque from './SeloDestaque.jsx';
 import { Link } from 'react-router-dom';
 import { IconeInstagram, IconeLocal, IconeSeta, IconeWhatsApp } from './Icones.jsx';
 import { useIdioma } from '../i18n/IdiomaContext.jsx';
-import { urlImagem } from '../lib/supabase.js';
+import { urlImagem } from '../lib/neon.js';
 import { nomeCategoria } from '../lib/locais.js';
 import { traduzirHorario } from '../lib/horario.js';
 import { inicial, linkGoogleMaps, linkWaze, linkWhatsApp, linkExterno, textoDoLink } from '../lib/utils.js';

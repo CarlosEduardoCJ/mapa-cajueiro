@@ -1,6 +1,6 @@
 // Configurações do site (tabela "configuracoes"). A página Sobre e o destaque têm telas próprias, por isso ficam de fora aqui.
 import { useEffect, useState } from 'react';
-import { supabase } from '../../lib/supabase.js';
+import { neon } from '../../lib/neon.js';
 import { mensagemAmigavel } from '../../lib/erros.js';
 
 export default function Configuracoes() {
@@ -9,7 +9,7 @@ export default function Configuracoes() {
   const [salvandoChave, setSalvandoChave] = useState(null);
 
   useEffect(() => {
-    supabase
+    neon
       .from('configuracoes')
       .select('chave, valor, publico, descricao')
       .not('chave', 'in', '(sobre,destaque)')
@@ -41,7 +41,7 @@ export default function Configuracoes() {
       setSalvandoChave(null);
       return setMensagem({ tipo: 'erro', texto: 'WhatsApp de suporte: use código do país + DDD + número, só números (ex.: 5586999933162).' });
     }
-    const { error } = await supabase.from('configuracoes').update({ valor: item.chave === 'whatsapp_suporte' ? String(valor).replace(/\D/g, '') : valor }).eq('chave', item.chave);
+    const { error } = await neon.from('configuracoes').update({ valor: item.chave === 'whatsapp_suporte' ? String(valor).replace(/\D/g, '') : valor }).eq('chave', item.chave);
     setSalvandoChave(null);
     setMensagem(error ? { tipo: 'erro', texto: mensagemAmigavel(error, 'salvar') } : { tipo: 'ok', texto: `"${item.chave}" salvo.` });
   }

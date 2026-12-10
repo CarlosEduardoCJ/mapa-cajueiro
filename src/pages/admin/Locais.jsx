@@ -2,7 +2,7 @@
 // Clicar em qualquer parte do cartão abre a edição. O interruptor publica ou tira do ar.
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { supabase, urlImagem } from '../../lib/supabase.js';
+import { neon, urlImagem } from '../../lib/neon.js';
 import { nomeCategoria, normalizarTexto } from '../../lib/locais.js';
 import { indicesDeLocais, pendenciasDoLocal } from '../../lib/pendencias.js';
 import { mensagemAmigavel } from '../../lib/erros.js';
@@ -23,13 +23,13 @@ export default function Locais() {
 
   async function carregar() {
     const [{ data, error }, { data: cats }, { data: fotos }, { data: marcadores }] = await Promise.all([
-      supabase
+      neon
         .from('locais')
         .select('id, slug, nome, tipo, status, whatsapp, latitude, longitude, logo_path, eh_demonstracao, categoria_id, categorias ( id, categorias_traducoes ( nome, idioma ) )')
         .order('criado_em', { ascending: false }),
-      supabase.from('categorias').select('id, categorias_traducoes ( nome, idioma )').order('ordem'),
-      supabase.from('fotos').select('local_id'),
-      supabase.from('marcadores').select('local_id, ativo'),
+      neon.from('categorias').select('id, categorias_traducoes ( nome, idioma )').order('ordem'),
+      neon.from('fotos').select('local_id'),
+      neon.from('marcadores').select('local_id, ativo'),
     ]);
     if (error) setErro(mensagemAmigavel(error, 'carregar os locais'));
     setLocais(data || []);
@@ -67,7 +67,7 @@ export default function Locais() {
     setAviso(null);
     // Mostra a mudança na hora; se der erro, volta
     setLocais((lista) => lista.map((l) => (l.id === local.id ? { ...l, status: novo } : l)));
-    const { error } = await supabase.from('locais').update({ status: novo }).eq('id', local.id);
+    const { error } = await neon.from('locais').update({ status: novo }).eq('id', local.id);
     setMudando(null);
     if (error) {
       setLocais((lista) => lista.map((l) => (l.id === local.id ? { ...l, status: local.status } : l)));

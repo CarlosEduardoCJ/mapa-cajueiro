@@ -1,9 +1,12 @@
-// Comprime a imagem no navegador antes do envio (economiza o espaço gratuito do Supabase).
+// Imagens do site (logos, fotos, banners, mapa): ficam no Vercel Blob (São Paulo).
+// A imagem é comprimida no navegador e vai direto para o Vercel Blob. Antes, a função
+// /api/imagens (servidor da Vercel) confere no banco se a pessoa logada tem permissão.
 import imageCompression from 'browser-image-compression';
-import { supabase, BUCKET_MIDIA } from './supabase.js';
+import { upload } from '@vercel/blob/client';
+import { neon } from './neon.js';
 
 const TIPOS_PERMITIDOS = ['image/jpeg', 'image/png', 'image/webp'];
-const LIMITE_BYTES = 5 * 1024 * 1024; // 5 MB, igual ao limite do bucket
+const LIMITE_BYTES = 5 * 1024 * 1024; // 5 MB (a função /api/imagens confere de novo)
 
 // Reduz para no máximo 1600 px e converte para WebP.
 // Com { semLimiteDeLado: true } (imagem do mapa) o tamanho em pixels NÃO é reduzido: só o peso é ajustado para caber em 5 MB.
@@ -26,14 +29,38 @@ export async function comprimirImagem(arquivo, { semLimiteDeLado = false } = {})
   return comprimida;
 }
 
-// Envia a imagem para um caminho do bucket e devolve o caminho salvo
+// Token do login de quem está no painel (a função /api/imagens usa para conferir a permissão)
+async function tokenDoLogin() {
+  const { data } = await neon.auth.getSession();
+  return data?.session?.access_token || '';
+}
+
+// Envia uma imagem JÁ comprimida para o caminho informado (ex.: mapas/<id>.webp).
+// Se já existir uma imagem no mesmo caminho, ela é substituída.
+export async function enviarArquivoPronto(caminho, arquivoPronto) {
+  await upload(caminho, arquivoPronto, {
+    access: 'public',
+    handleUploadUrl: '/api/imagens',
+    clientPayload: JSON.stringify({ token: await tokenDoLogin() }),
+    contentType: 'image/webp',
+  });
+  return caminho;
+}
+
+// Comprime e envia a imagem; devolve o caminho salvo
 export async function enviarImagem(arquivo, caminho) {
   const pronta = await comprimirImagem(arquivo);
-  const { error } = await supabase.storage
-    .from(BUCKET_MIDIA)
-    .upload(caminho, pronta, { upsert: true, contentType: 'image/webp' });
-  if (error) throw error;
-  return caminho;
+  return enviarArquivoPronto(caminho, pronta);
+}
+
+// Apaga imagens do Vercel Blob (ex.: fotos removidas de um local)
+export async function apagarImagens(caminhos) {
+  const resposta = await fetch('/api/imagens', {
+    method: 'DELETE',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${await tokenDoLogin()}` },
+    body: JSON.stringify({ caminhos }),
+  });
+  if (!resposta.ok) throw new Error('Não foi possível apagar as imagens.');
 }
 
 // Gera um nome único para arquivos de fotos

@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useIdioma } from '../i18n/IdiomaContext.jsx';
-import { supabase, urlImagem } from '../lib/supabase.js';
+import { neon, urlImagem } from '../lib/neon.js';
 import { escolherIdioma, formatarData } from '../lib/conteudo.js';
 import { useTitulo } from '../lib/seo.js';
 
@@ -14,8 +14,8 @@ export function NoticiasLista() {
   useTitulo(`${t.noticiasTitulo} — Mapa Cajueiro`);
 
   useEffect(() => {
-    if (!supabase) return;
-    supabase
+    if (!neon) return;
+    neon
       .from('noticias')
       .select(COLUNAS)
       .eq('status', 'publicado')
@@ -58,8 +58,8 @@ export function NoticiaDetalhe() {
   useTitulo(noticia?.titulo ? `${noticia.titulo} — Mapa Cajueiro` : `${t.noticiasTitulo} — Mapa Cajueiro`);
 
   useEffect(() => {
-    if (!supabase) return;
-    supabase
+    if (!neon) return;
+    neon
       .from('noticias')
       .select(COLUNAS)
       .eq('slug', slug)

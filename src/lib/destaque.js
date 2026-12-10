@@ -3,7 +3,7 @@
 // (destaque_inicio / destaque_fim; datas vazias = sem limite daquele lado).
 // A aparência (selo, tamanho do logo, ordem) vem da tabela configuracoes, chave "destaque", editada em /admin/destaques.
 import { useEffect, useState } from 'react';
-import { supabase } from './supabase.js';
+import { neon } from './neon.js';
 
 // Valores usados se a configuração ainda não existir no banco
 export const DESTAQUE_PADRAO = {
@@ -28,9 +28,9 @@ export function normalizarConfigDestaque(valor) {
 // Lê a configuração uma vez por visita (todas as telas compartilham o mesmo pedido)
 let pedido = null;
 export function carregarConfigDestaque() {
-  if (!supabase) return Promise.resolve(DESTAQUE_PADRAO);
+  if (!neon) return Promise.resolve(DESTAQUE_PADRAO);
   if (!pedido) {
-    pedido = supabase
+    pedido = neon
       .from('configuracoes')
       .select('valor')
       .eq('chave', 'destaque')

@@ -58,9 +58,8 @@ export const PRIVACIDADE = {
           'Não vendemos nem alugamos dados pessoais. Usamos estes serviços para o site funcionar:',
         ],
         lista: [
-          'Neon: banco de dados do site, com servidores em São Paulo (Brasil).',
-          'Supabase: contas da equipe, imagens e banco de dados, com servidores em São Paulo (Brasil).',
-          'Vercel: hospedagem do site. A empresa fica nos Estados Unidos, então os dados técnicos da visita (como o IP) podem ser tratados fora do Brasil, nos termos dos arts. 33 a 36 da LGPD.',
+          'Neon: banco de dados do site e contas da equipe (login do painel), com servidores em São Paulo (Brasil).',
+          'Vercel: hospedagem do site e das imagens (as imagens ficam guardadas em São Paulo). A empresa fica nos Estados Unidos, então os dados técnicos da visita (como o IP) podem ser tratados fora do Brasil, nos termos dos arts. 33 a 36 da LGPD.',
         ],
         p2: [
           'Ao clicar em WhatsApp, Instagram, Google Maps ou Waze, você sai do Mapa Cajueiro e passa a usar o serviço dessas empresas, que seguem as próprias políticas de privacidade. O site não carrega nada desses serviços antes do seu clique.',
@@ -150,9 +149,8 @@ export const PRIVACIDADE = {
         t: '6. Who data is shared with',
         p: ['We do not sell or rent personal data. We use these services to run the site:'],
         lista: [
-          'Neon: website database, with servers in São Paulo (Brazil).',
-          'Supabase: team accounts, images and database, with servers in São Paulo (Brazil).',
-          'Vercel: website hosting. The company is based in the United States, so technical visit data (such as your IP) may be processed outside Brazil, under arts. 33 to 36 of the LGPD.',
+          'Neon: website database and team accounts (admin login), with servers in São Paulo (Brazil).',
+          'Vercel: hosting of the website and its images (images are stored in São Paulo). The company is based in the United States, so technical visit data (such as your IP) may be processed outside Brazil, under arts. 33 to 36 of the LGPD.',
         ],
         p2: [
           'When you click WhatsApp, Instagram, Google Maps or Waze, you leave Mapa Cajueiro and use those companies’ services, which follow their own privacy policies. The site loads nothing from these services before you click.',
@@ -240,9 +238,8 @@ export const PRIVACIDADE = {
         t: '6. Con quién se comparten los datos',
         p: ['No vendemos ni alquilamos datos personales. Usamos estos servicios para que el sitio funcione:'],
         lista: [
-          'Neon: base de datos del sitio, con servidores en São Paulo (Brasil).',
-          'Supabase: cuentas del equipo, imágenes y base de datos, con servidores en São Paulo (Brasil).',
-          'Vercel: alojamiento del sitio. La empresa está en Estados Unidos, por lo que los datos técnicos de la visita (como la IP) pueden tratarse fuera de Brasil, según los arts. 33 a 36 de la LGPD.',
+          'Neon: base de datos del sitio y cuentas del equipo (acceso al panel), con servidores en São Paulo (Brasil).',
+          'Vercel: alojamiento del sitio y de las imágenes (las imágenes se guardan en São Paulo). La empresa está en Estados Unidos, por lo que los datos técnicos de la visita (como la IP) pueden tratarse fuera de Brasil, según los arts. 33 a 36 de la LGPD.',
         ],
         p2: [
           'Al hacer clic en WhatsApp, Instagram, Google Maps o Waze, usted sale de Mapa Cajueiro y pasa a usar los servicios de esas empresas, que siguen sus propias políticas de privacidad. El sitio no carga nada de estos servicios antes de su clic.',

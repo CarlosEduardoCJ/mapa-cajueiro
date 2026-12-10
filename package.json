@@ -11,7 +11,8 @@
   "dependencies": {
     "@fontsource/nunito": "^5.2.5",
     "@fontsource/pacifico": "^5.2.5",
-    "@supabase/supabase-js": "^2.119.2",
+    "@neon/neon-js": "^0.10.2",
+    "@vercel/blob": "^2.9.0",
     "browser-image-compression": "^2.0.2",
     "leaflet": "^1.9.4",
     "react": "^19.3.1",
