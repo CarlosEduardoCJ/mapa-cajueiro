@@ -2,7 +2,7 @@
 // Usamos o cliente "compatível com Supabase" do Neon. Por isso as consultas continuam
 // escritas do mesmo jeito: neon.from('locais').select(...), neon.auth.signInWithPassword(...).
 // Os endereços ficam em .env.local (na Vercel, nas variáveis de ambiente do projeto).
-import { createClient } from '@neon/neon-js/neon';
+import { createClient } from '@neon/neon-js/supabase';
 
 const urlLogin = import.meta.env.VITE_NEON_AUTH_URL; // termina em /auth
 const urlDados = import.meta.env.VITE_NEON_DATA_API_URL; // termina em /rest/v1
