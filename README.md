@@ -29,7 +29,7 @@ Abra http://localhost:5173 no navegador.
 ## Como publicar (Vercel)
 
 - O projeto é publicado a partir do GitHub (`main`).
-- No projeto da Vercel, em Settings → Environment Variables, ficam `VITE_NEON_AUTH_URL`, `VITE_NEON_DATA_API_URL`, `VITE_BLOB_URL` e `BLOB_READ_WRITE_TOKEN` (esta é secreta e só existe no servidor). Banco e login no Neon, imagens no Vercel Blob: detalhes em `neon/README.md`.
+- No projeto da Vercel, em Settings → Environment Variables, ficam `VITE_NEON_DATA_API_URL`, `VITE_BLOB_URL` e `BLOB_READ_WRITE_TOKEN` (esta é secreta e só existe no servidor). Banco e login no Neon, imagens no Vercel Blob: detalhes em `neon/README.md`.
 - Sem essas variáveis, o site publicado não consegue ler o banco.
 
 ## Acessos (sem senhas aqui)

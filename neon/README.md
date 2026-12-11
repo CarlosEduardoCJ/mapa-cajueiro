@@ -15,6 +15,7 @@ Existe também um projeto Neon antigo, `mapa-cajueiro` (`winter-bird-96135334`, 
 
 - O site usa o cliente do Neon "compatível com Supabase" (`@neon/neon-js/supabase`, em `src/lib/neon.js`). Por isso as consultas continuam escritas como antes: `neon.from('locais').select(...)`.
 - **Visitante:** o cliente pega sozinho um token anônimo do Neon (`allowAnonymous`). Esse token só lê o que está publicado.
+- **Login pelo próprio site:** o endereço do login é `/neondb/auth` no próprio site; a Vercel repassa para o Neon (`vercel.json`; no computador, `vite.config.js`). Assim o cookie da sessão é do nosso endereço — o Safari bloqueia cookie de outro site.
 - **Equipe:** entra com e-mail e senha (Neon Auth). O token do login vai junto em cada consulta, e o banco confere o módulo de cada pessoa (`pode()`/`eh_admin()`).
 - **Imagens:** o navegador comprime a imagem e manda direto para o Vercel Blob. Antes, a função `api/imagens.js` (servidor da Vercel) pergunta ao banco se a pessoa pode mexer em imagens (`pode_imagens()`). A chave do Blob (`BLOB_READ_WRITE_TOKEN`) só existe no servidor.
 - Quem protege os dados é o banco (RLS): `neon/migracoes/`.
@@ -27,7 +28,6 @@ O login do Neon **ainda não tem** o código de 6 números no celular (o Neon di
 
 | Variável | Para quê |
 |---|---|
-| `VITE_NEON_AUTH_URL` | endereço do login do Neon |
 | `VITE_NEON_DATA_API_URL` | endereço da Data API (o banco) |
 | `VITE_BLOB_URL` | endereço público das imagens |
 | `BLOB_READ_WRITE_TOKEN` | chave do Vercel Blob. **Secreta, só no servidor.** Criada sozinha pela Vercel |

@@ -2,8 +2,7 @@
 // a conta é criada sem senha e a pessoa define a senha pelo link que chega no e-mail.
 // A senha vai direto ao login do Neon; nunca passa por outro lugar.
 import { createAuthClient } from '@neon/neon-js/auth';
-
-const urlLogin = import.meta.env.VITE_NEON_AUTH_URL;
+import { urlLogin } from './neon.js';
 let cliente = null;
 
 function auth() {

@@ -13,7 +13,7 @@ export default function Login() {
   const [erro, setErro] = useState('');
 
   if (!configuracaoOk) {
-    return <p className="aviso aviso-erro" style={{ margin: 24 }}>Falta configurar o banco (variáveis VITE_NEON_AUTH_URL e VITE_NEON_DATA_API_URL).</p>;
+    return <p className="aviso aviso-erro" style={{ margin: 24 }}>Falta configurar o banco (variável VITE_NEON_DATA_API_URL).</p>;
   }
   if (!carregando && sessao) {
     return <Navigate to="/admin" replace />;
@@ -26,7 +26,13 @@ export default function Login() {
     const { error } = await neon.auth.signInWithPassword({ email: email.trim(), password: senha });
     setEnviando(false);
     if (error) {
-      setErro('E-mail ou senha incorretos.');
+      // O login do Neon recusa endereços que não estão autorizados (Auth → Trusted domains)
+      const texto = `${error.message || ''} ${error.error?.message || ''} ${error.code || ''}`;
+      if (/origin|feature_not_supported/i.test(texto)) {
+        setErro('Este endereço do site não está autorizado no login. Entre pelo endereço principal do site.');
+      } else {
+        setErro('E-mail ou senha incorretos.');
+      }
       return;
     }
     navigate('/admin', { replace: true });
