@@ -64,10 +64,11 @@ Apagado depois de 12 meses. No Neon a limpeza roda **sempre que entra um registr
 1. ✅ Banco em São Paulo: estrutura, dados copiados e conferidos (18 tabelas idênticas ao Supabase em 10/12/2026), regras de segurança testadas.
 2. ✅ Login do Neon ligado (cadastro público desligado) e conta do responsável criada sem senha. Perfil, autoria e histórico passaram para o id novo.
 3. ✅ Loja de imagens no Vercel Blob (São Paulo) ligada ao projeto.
-4. ⬜ Na prévia: criar a senha em `/admin/esqueci-senha`, entrar, abrir `/admin/copiar-imagens` e copiar as imagens do Supabase.
+4. ✅ Imagens copiadas do Supabase para o Vercel Blob em 10/12/2026 (21 arquivos, nenhuma falha). Se alguma imagem mudar no Supabase antes da troca, rodar de novo em `/admin/copiar-imagens` (só o admin).
+4b. ⬜ Na prévia: criar a senha em `/admin/esqueci-senha` e entrar.
 5. ⬜ Testar a prévia: site público (PT/EN/ES), mapa, fichas, login, salvar algo, enviar e apagar imagem, histórico.
 6. ⬜ Antes de mesclar: copiar para o Neon o que mudou no Supabase desde 10/12.
-7. ⬜ Mesclar o PR. Depois: apagar `api/copiar-imagens.js` e a tela `/admin/copiar-imagens`; apagar os segredos `SUPABASE_URL` e `SUPABASE_PUBLISHABLE_KEY` do GitHub e as variáveis `VITE_SUPABASE_*` da Vercel; pausar e, mais tarde, apagar o projeto do Supabase.
+7. ⬜ Mesclar o PR. Depois: apagar `api/copiar-imagens.js` e a tela `/admin/copiar-imagens`; apagar os segredos `SUPABASE_URL` e `SUPABASE_PUBLISHABLE_KEY` do GitHub e as variáveis `VITE_SUPABASE_*` e `COPIA_IMAGENS_CHAVE` da Vercel; pausar e, mais tarde, apagar o projeto do Supabase.
 
 **Voltar atrás antes de apagar o Supabase:** reverter o PR. O que for salvo no Neon depois da troca não volta sozinho para o Supabase.
 

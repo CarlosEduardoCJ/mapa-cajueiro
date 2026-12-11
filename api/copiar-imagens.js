@@ -47,19 +47,6 @@ export async function POST(request) {
   }
 }
 
-// GET TEMPORÁRIO (só durante a mudança): ?chave=...&caminhos=a,b,c
-// A chave fica na variável COPIA_IMAGENS_CHAVE da prévia. Sem a variável, recusa tudo.
-const CAMINHO_OK = /^(locais|mapas|banners|eventos|noticias)\/[A-Za-z0-9_\-/]+\.(webp|jpe?g|png)$/;
-export async function GET(request) {
-  const url = new URL(request.url);
-  const esperada = process.env.COPIA_IMAGENS_CHAVE;
-  if (!esperada || url.searchParams.get('chave') !== esperada) {
-    return Response.json({ erro: 'Não autorizado.' }, { status: 401 });
-  }
-  const lista = (url.searchParams.get('caminhos') || '').split(',').filter((c) => CAMINHO_OK.test(c) && !c.includes('..'));
-  return Response.json(await copiar(new Set(lista)));
-}
-
 // Copia cada caminho do Supabase para o Vercel Blob (mesmo caminho)
 async function copiar(caminhos) {
   {
