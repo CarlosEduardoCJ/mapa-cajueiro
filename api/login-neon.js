@@ -48,7 +48,10 @@ async function repassar(request) {
   resposta.headers.forEach((valor, nome) => {
     if (!CABECALHOS_FORA.includes(nome.toLowerCase())) volta.set(nome, valor);
   });
-  for (const cookie of resposta.headers.getSetCookie()) volta.append('set-cookie', cookie);
+  // O cookie fica no endereço do site: se o Neon mandar "Domain=...", tiramos
+  for (const cookie of resposta.headers.getSetCookie()) {
+    volta.append('set-cookie', cookie.replace(/;\s*domain=[^;]*/gi, ''));
+  }
   volta.set('cache-control', 'no-store');
   return new Response(resposta.body, { status: resposta.status, headers: volta });
 }
