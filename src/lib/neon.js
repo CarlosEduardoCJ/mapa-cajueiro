@@ -4,9 +4,12 @@
 // Os endereços ficam em .env.local (na Vercel, nas variáveis de ambiente do projeto).
 import { createClient } from '@neon/neon-js/supabase';
 
-// O login passa pelo próprio site (/neondb/auth): a Vercel repassa para o Neon (ver vercel.json).
-// Assim o cookie da sessão da equipe é do nosso endereço; o Safari bloqueia cookie de outro site.
-export const urlLogin = typeof window !== 'undefined' ? `${window.location.origin}/neondb/auth` : '';
+// Endereço do login:
+// - Painel (/admin): passa pelo próprio site (/neondb/auth → api/login-neon.js), para o cookie
+//   da sessão da equipe ser do nosso endereço (o Safari bloqueia cookie de outro site).
+// - Site público: o visitante fala direto com o Neon só para pegar o token anônimo (sem cookie).
+const naEquipe = typeof window !== 'undefined' && window.location.pathname.startsWith('/admin');
+export const urlLogin = naEquipe ? `${window.location.origin}/neondb/auth` : import.meta.env.VITE_NEON_AUTH_URL;
 const urlDados = import.meta.env.VITE_NEON_DATA_API_URL; // termina em /rest/v1
 const urlImagens = import.meta.env.VITE_BLOB_URL; // endereço público das imagens (Vercel Blob)
 

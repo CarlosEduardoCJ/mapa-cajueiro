@@ -29,7 +29,7 @@ Abra http://localhost:5173 no navegador.
 ## Como publicar (Vercel)
 
 - O projeto é publicado a partir do GitHub (`main`).
-- No projeto da Vercel, em Settings → Environment Variables, ficam `VITE_NEON_DATA_API_URL`, `VITE_BLOB_URL` e `BLOB_READ_WRITE_TOKEN` (esta é secreta e só existe no servidor). Banco e login no Neon, imagens no Vercel Blob: detalhes em `neon/README.md`.
+- No projeto da Vercel, em Settings → Environment Variables, ficam `VITE_NEON_AUTH_URL`, `VITE_NEON_DATA_API_URL`, `VITE_BLOB_URL` e `BLOB_READ_WRITE_TOKEN` (esta é secreta e só existe no servidor). Banco e login no Neon, imagens no Vercel Blob: detalhes em `neon/README.md`.
 - Sem essas variáveis, o site publicado não consegue ler o banco.
 
 ## Acessos (sem senhas aqui)
@@ -41,7 +41,7 @@ Abra http://localhost:5173 no navegador.
 
 - `src/pages/` — telas do site público (`Inicio`, `MapaCidade`, `Contato`) e do painel (`src/pages/admin/`).
 - `src/lib/` — conexão com o Neon (`neon.js`), envio de imagens (`imagens.js`), login e troca de senha.
-- `api/` — funções da Vercel (servidor): `imagens.js` autoriza envio e remoção de imagens.
+- `api/` — funções da Vercel (servidor): `imagens.js` autoriza envio e remoção de imagens; `login-neon.js` repassa o login do painel para o Neon.
 - `neon/migracoes/` — migrações já aplicadas no banco do Neon. Mudanças novas no banco entram como nova migração. (`supabase/migrations/` é o histórico do banco antigo.)
 - `docs/referencias/` — logo, protótipo aprovado e imagens de referência.
 

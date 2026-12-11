@@ -60,11 +60,14 @@
   "rewrites": [
     {
       "source": "/neondb/auth/:caminho*",
-      "destination": "https://ep-plain-morning-b6r1jn9y.neonauth.c-2.sa-east-1.aws.neon.tech/neondb/auth/:caminho*"
+      "destination": "/api/login-neon?c=:caminho*"
     },
     {
       "source": "/((?!api/|neondb/auth/).*)",
       "destination": "/index.html"
     }
+  ],
+  "regions": [
+    "gru1"
   ]
 }

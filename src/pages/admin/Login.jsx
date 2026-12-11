@@ -13,7 +13,7 @@ export default function Login() {
   const [erro, setErro] = useState('');
 
   if (!configuracaoOk) {
-    return <p className="aviso aviso-erro" style={{ margin: 24 }}>Falta configurar o banco (variável VITE_NEON_DATA_API_URL).</p>;
+    return <p className="aviso aviso-erro" style={{ margin: 24 }}>Falta configurar o banco (variáveis VITE_NEON_AUTH_URL e VITE_NEON_DATA_API_URL).</p>;
   }
   if (!carregando && sessao) {
     return <Navigate to="/admin" replace />;

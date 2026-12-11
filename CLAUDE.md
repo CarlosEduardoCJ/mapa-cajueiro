@@ -46,7 +46,7 @@ O responsável (Eduardo / Carlos Eduardo) e a Ana Júlia (front-end) estão **ap
 | Front-end | **React 19 + Vite 8**, em **JavaScript** (JSX), com CSS próprio usando variáveis (`src/styles/global.css`). Sem TypeScript |
 | Rotas | `react-router-dom` 7 |
 | Mapa | **Leaflet** + `react-leaflet` com tiles próprios |
-| Back-end | **Neon** (Postgres pela Data API + login Neon Auth, São Paulo) e **Vercel Blob** (imagens, São Paulo). Único código de servidor: `api/imagens.js` (função da Vercel que autoriza envio e remoção de imagens) |
+| Back-end | **Neon** (Postgres pela Data API + login Neon Auth, São Paulo) e **Vercel Blob** (imagens, São Paulo). Código de servidor (funções da Vercel, região São Paulo): `api/imagens.js` (autoriza envio e remoção de imagens) e `api/login-neon.js` (repassa o login do painel para o Neon) |
 | Hospedagem | **Vercel** (gratuita), publicada a partir do GitHub |
 | Código | GitHub `CarlosEduardoCJ/mapa-cajueiro` |
 | Lovable | **Descartado** (não aproveitava o design e não há plano pago). Não sugerir de volta |
@@ -199,14 +199,14 @@ Administrativas (`src/pages/admin/`, menu conforme permissão): Início (Dashboa
 ## 8.0 Cabeçalhos de segurança (vercel.json)
 
 - O `vercel.json` manda cabeçalhos de segurança para todas as páginas: **CSP** (lista de onde o navegador pode carregar scripts, imagens e conexões), proibição de abrir o site dentro de outro site (`frame-ancestors 'none'` / `X-Frame-Options: DENY`), `nosniff`, `Referrer-Policy`, `Permissions-Policy` (câmera, microfone, localização e pagamento desligados; tela cheia liberada) e `Cross-Origin-Opener-Policy`. HSTS a Vercel já manda.
-- A CSP só libera o próprio site, a Data API do Neon (`…apirest…`, São Paulo) e o Vercel Blob (imagens `*.public.blob.vercel-storage.com` e envio). O login do Neon passa pelo próprio site em `/neondb/auth` (repasse no `vercel.json`), para o cookie da sessão funcionar também no Safari. **Qualquer serviço externo novo** (ex.: captcha Turnstile, outro projeto Supabase, vídeo incorporado) **precisa ser liberado na CSP**, senão o navegador bloqueia. Teste na prévia da Vercel antes de mesclar. (Na prévia aparece um erro da barra de comentários `vercel.live`; é esperado e não existe no site de produção.)
+- A CSP só libera o próprio site, a Data API do Neon (`…apirest…`, São Paulo) e o Vercel Blob (imagens `*.public.blob.vercel-storage.com` e envio). No painel, o login do Neon passa pelo próprio site em `/neondb/auth` (`api/login-neon.js`), para o cookie da sessão funcionar também no Safari; o site público pega o token anônimo direto no Neon (`VITE_NEON_AUTH_URL`). **Qualquer serviço externo novo** (ex.: captcha Turnstile, outro projeto Supabase, vídeo incorporado) **precisa ser liberado na CSP**, senão o navegador bloqueia. Teste na prévia da Vercel antes de mesclar. (Na prévia aparece um erro da barra de comentários `vercel.live`; é esperado e não existe no site de produção.)
 - Não carregar scripts de CDN. A compressão de imagens roda sem web worker justamente para não baixar script do jsdelivr.
 
 ## 8.1 LGPD (já implementado — manter)
 
 - Controlador: Carlos Eduardo. Canal do titular: WhatsApp de suporte (vem de `configuracoes`).
 - A Política de Privacidade descreve o que o site faz **de verdade**. Se o site passar a coletar algo novo (formulário, estatísticas de visita, cookies de terceiros, mapa ou vídeo de terceiros carregado automaticamente), **atualize a política antes de publicar**.
-- Sem cookies de rastreamento nem analytics; por isso não há banner de cookies. Só o idioma (e a sessão do login do painel) ficam no `localStorage`.
+- Sem cookies de rastreamento nem analytics; por isso não há banner de cookies. Para o visitante, só o idioma fica no `localStorage`. A equipe logada recebe o cookie de sessão do login do painel (necessário, do próprio site).
 - Nada de terceiros carregado sem clique (Google Fonts, Maps, Instagram, WhatsApp só abrem quando a pessoa clica).
 - `historico` é apagado automaticamente após 12 meses (no Neon, a limpeza roda sempre que entra um registro novo no histórico).
 - Contato de comerciante só com autorização do dono; foto de pessoa só com autorização.
@@ -227,7 +227,7 @@ Domínio oficial (quando existir: configurar na Vercel, liberar na CSP se mudar 
 
 Quatro pessoas mantêm o projeto após a formatura. Por isso:
 - Documentar em `README.md` como rodar, publicar e onde ficam os acessos (sem senhas).
-- Mais de um dono: o Neon aceita membros na organização (no plano grátis, sem limite de membros); convide uma segunda pessoa como admin. GitHub e Vercel continuam só na conta do responsável. GitHub e Vercel estão só na conta do responsável (a Vercel gratuita não permite outro membro; se precisar, dá para publicar de novo a partir do GitHub em outra conta).
+- Mais de um dono: o Neon aceita membros na organização (no plano grátis, sem limite de membros); convide uma segunda pessoa como admin. GitHub e Vercel estão só na conta do responsável (a Vercel gratuita não permite outro membro; se precisar, dá para publicar de novo a partir do GitHub em outra conta).
 - Nada de credenciais no repositório.
 
 ## 12. Comandos
