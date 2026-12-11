@@ -2,13 +2,13 @@
 // Além de sumir da página inicial, "Eventos" e "Notícias" desmarcados também somem do menu
 // do cabeçalho, do rodapé e da faixa "O que você procura?".
 import { useEffect, useState } from 'react';
-import { supabase } from './supabase.js';
+import { neon } from './neon.js';
 
 let cache = null; // lê o banco uma vez por visita
 
 async function carregarOcultas() {
   if (!cache) {
-    cache = supabase
+    cache = neon
       .from('secoes_inicio')
       .select('chave, visivel')
       .then(({ data }) => new Set((data || []).filter((s) => s.visivel === false).map((s) => s.chave)))

@@ -10,7 +10,7 @@ import MapaInterativo from '../components/MapaInterativo.jsx';
 import MarcadorMapa from '../components/MarcadorMapa.jsx';
 import { IconeExpandir, IconeFechar, IconeRecolher } from '../components/Icones.jsx';
 import { useIdioma } from '../i18n/IdiomaContext.jsx';
-import { supabase, urlImagem } from '../lib/supabase.js';
+import { neon, urlImagem } from '../lib/neon.js';
 import {
   COLUNAS_LOCAL_PUBLICO,
   GRUPOS,
@@ -71,13 +71,13 @@ export default function MapaCidade() {
 
   // Carrega o mapa ativo e os marcadores publicados
   useEffect(() => {
-    if (!supabase) {
+    if (!neon) {
       setErro(t.erroMapa);
       setCarregando(false);
       return;
     }
     (async () => {
-      const { data: mapaAtivo, error: erroMapa } = await supabase
+      const { data: mapaAtivo, error: erroMapa } = await neon
         .from('mapas')
         .select('id, imagem_path, largura, altura')
         .eq('ativo', true)
@@ -89,7 +89,7 @@ export default function MapaCidade() {
       }
       setMapa(mapaAtivo);
       if (mapaAtivo) {
-        const { data: marc } = await supabase
+        const { data: marc } = await neon
           .from('marcadores')
           .select(`id, x, y, tamanho, estilo, locais ( ${COLUNAS_LOCAL_PUBLICO}, status )`)
           .eq('mapa_id', mapaAtivo.id)

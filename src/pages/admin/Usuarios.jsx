@@ -1,6 +1,6 @@
 // Usuários e permissões (só administradores). A proteção real é o banco; esta tela só organiza os acessos.
 import { useEffect, useState } from 'react';
-import { supabase } from '../../lib/supabase.js';
+import { neon } from '../../lib/neon.js';
 import { mensagemAmigavel } from '../../lib/erros.js';
 
 const MODULOS = [
@@ -21,7 +21,7 @@ export default function Usuarios() {
   const [mensagem, setMensagem] = useState(null);
 
   async function carregar() {
-    const { data, error } = await supabase
+    const { data, error } = await neon
       .from('perfis')
       .select('id, nome, papel, ativo, permissoes_editor ( modulo )')
       .order('nome');
@@ -54,18 +54,18 @@ export default function Usuarios() {
   async function salvar(e) {
     e.preventDefault();
     setMensagem(null);
-    const { error: erroPerfil } = await supabase
+    const { error: erroPerfil } = await neon
       .from('perfis')
       .update({ nome: editando.nome.trim() || null, papel: editando.papel, ativo: editando.ativo })
       .eq('id', editando.id);
     if (erroPerfil) return setMensagem({ tipo: 'erro', texto: mensagemAmigavel(erroPerfil, 'salvar o acesso') });
 
     // Permissões: apaga as antigas e grava as marcadas (só faz sentido para editores)
-    const { error: erroDel } = await supabase.from('permissoes_editor').delete().eq('perfil_id', editando.id);
+    const { error: erroDel } = await neon.from('permissoes_editor').delete().eq('perfil_id', editando.id);
     if (erroDel) return setMensagem({ tipo: 'erro', texto: mensagemAmigavel(erroDel, 'salvar o acesso') });
     if (editando.papel === 'editor' && editando.modulos.length) {
       const linhas = editando.modulos.map((modulo) => ({ perfil_id: editando.id, modulo }));
-      const { error: erroIns } = await supabase.from('permissoes_editor').insert(linhas);
+      const { error: erroIns } = await neon.from('permissoes_editor').insert(linhas);
       if (erroIns) return setMensagem({ tipo: 'erro', texto: mensagemAmigavel(erroIns, 'salvar o acesso') });
     }
     setMensagem({ tipo: 'ok', texto: 'Acesso atualizado.' });
@@ -78,8 +78,8 @@ export default function Usuarios() {
       <h1 className="titulo-pacifico" style={{ fontSize: 34 }}>Usuários e permissões</h1>
 
       <section className="aviso aviso-info" style={{ lineHeight: 1.6 }}>
-        <strong>Como adicionar uma pessoa:</strong> no painel do Supabase, em Authentication → Users, convide o e-mail dela.
-        Depois que ela aceitar o convite, peça ao responsável técnico para criar o perfil dela (o site não cria contas sozinho).
+        <strong>Como adicionar uma pessoa:</strong> o responsável técnico cria a conta no painel do Neon (Auth → Users) e o perfil dela
+        (passo a passo em neon/README.md; o site não cria contas sozinho). Depois, a pessoa cria a senha em "Esqueci minha senha / primeiro acesso", na tela de login.
         Aqui você define o papel (administrador ou editor) e os módulos liberados.
       </section>
 

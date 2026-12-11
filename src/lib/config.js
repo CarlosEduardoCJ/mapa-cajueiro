@@ -1,13 +1,13 @@
 // Lê o número oficial de WhatsApp da tabela "configuracoes" (não fica fixo no código).
 import { useEffect, useState } from 'react';
-import { supabase } from './supabase.js';
+import { neon } from './neon.js';
 
 export function useWhatsAppSuporte() {
   const [numero, setNumero] = useState('');
 
   useEffect(() => {
-    if (!supabase) return;
-    supabase
+    if (!neon) return;
+    neon
       .from('configuracoes')
       .select('valor')
       .eq('chave', 'whatsapp_suporte')

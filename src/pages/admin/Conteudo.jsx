@@ -2,7 +2,7 @@
 // Nada é apagado pelo painel: para tirar do ar, muda-se o status para "inativo".
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { supabase, urlImagem } from '../../lib/supabase.js';
+import { neon, urlImagem } from '../../lib/neon.js';
 import { enviarImagem, nomeUnico } from '../../lib/imagens.js';
 import { gerarSlug } from '../../lib/utils.js';
 import { mensagemAmigavel } from '../../lib/erros.js';
@@ -52,7 +52,7 @@ export function ListaConteudo({ tipo }) {
   const [erro, setErro] = useState('');
 
   useEffect(() => {
-    supabase
+    neon
       .from(cfg.tabela)
       .select(cfg.colunasLista)
       .order(tipo === 'evento' ? 'inicio' : 'publicado_em', { ascending: false })
@@ -122,11 +122,11 @@ export function FormConteudo({ tipo }) {
 
   useEffect(() => {
     (async () => {
-      const { data: lista } = await supabase.from('locais').select('id, nome').order('nome');
+      const { data: lista } = await neon.from('locais').select('id, nome').order('nome');
       setLocais(lista || []);
       if (editando) {
         const colunas = tipo === 'evento' ? '*, eventos_traducoes ( * )' : '*, noticias_traducoes ( * )';
-        const { data: item } = await supabase.from(cfg.tabela).select(colunas).eq('id', id).maybeSingle();
+        const { data: item } = await neon.from(cfg.tabela).select(colunas).eq('id', id).maybeSingle();
         if (item) {
           setStatusOriginal(item.status || 'rascunho');
           setBase({
@@ -185,10 +185,10 @@ export function FormConteudo({ tipo }) {
 
       let itemId = id;
       if (editando) {
-        const { error } = await supabase.from(cfg.tabela).update(dados).eq('id', id);
+        const { error } = await neon.from(cfg.tabela).update(dados).eq('id', id);
         if (error) throw error;
       } else {
-        const { data, error } = await supabase.from(cfg.tabela).insert(dados).select('id').single();
+        const { data, error } = await neon.from(cfg.tabela).insert(dados).select('id').single();
         if (error) throw error;
         itemId = data.id;
       }
@@ -199,14 +199,14 @@ export function FormConteudo({ tipo }) {
         if (!t.titulo.trim()) continue;
         const linha = { [cfg.fk]: itemId, idioma: codigo, revisado: codigo === 'pt' ? true : t.revisado };
         cfg.camposTrad.forEach((c) => (linha[c] = t[c].trim() || null));
-        const { error } = await supabase.from(cfg.tabelaTrad).upsert(linha);
+        const { error } = await neon.from(cfg.tabelaTrad).upsert(linha);
         if (error) throw error;
       }
 
       if (imagemNova) {
         const caminho = `${cfg.pasta}/${itemId}.webp`;
         await enviarImagem(imagemNova, caminho);
-        const { error } = await supabase.from(cfg.tabela).update({ imagem_path: caminho }).eq('id', itemId);
+        const { error } = await neon.from(cfg.tabela).update({ imagem_path: caminho }).eq('id', itemId);
         if (error) throw error;
         setBase((b) => ({ ...b, imagem_path: caminho }));
         setImagemNova(null);

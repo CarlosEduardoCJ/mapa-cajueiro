@@ -8,8 +8,8 @@ import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import MapaInterativo from '../../components/MapaInterativo.jsx';
 import MarcadorMapa from '../../components/MarcadorMapa.jsx';
-import { supabase, BUCKET_MIDIA, urlImagem } from '../../lib/supabase.js';
-import { comprimirImagem } from '../../lib/imagens.js';
+import { neon, urlImagem } from '../../lib/neon.js';
+import { comprimirImagem, enviarArquivoPronto } from '../../lib/imagens.js';
 import { inicial } from '../../lib/utils.js';
 import { useMetaTiles } from '../../lib/tiles.js';
 import { mensagemAmigavel } from '../../lib/erros.js';
@@ -84,13 +84,13 @@ export default function EditorMapa() {
 
   async function carregar() {
     const [{ data: mapaAtivo }, { data: todos }] = await Promise.all([
-      supabase.from('mapas').select('id, imagem_path, largura, altura').eq('ativo', true).maybeSingle(),
-      supabase.from('locais').select('id, nome, status, logo_path, slug, eh_demonstracao').order('nome'),
+      neon.from('mapas').select('id, imagem_path, largura, altura').eq('ativo', true).maybeSingle(),
+      neon.from('locais').select('id, nome, status, logo_path, slug, eh_demonstracao').order('nome'),
     ]);
     setMapa(mapaAtivo || null);
     setLocais(todos || []);
     if (mapaAtivo) {
-      const { data: marc } = await supabase.from('marcadores').select('id, local_id, x, y, tamanho, ativo, estilo').eq('mapa_id', mapaAtivo.id);
+      const { data: marc } = await neon.from('marcadores').select('id, local_id, x, y, tamanho, ativo, estilo').eq('mapa_id', mapaAtivo.id);
       setMarcadores((marc || []).map((m) => ({ ...m, x: Number(m.x), y: Number(m.y), tamanho: Number(m.tamanho), estilo: m.estilo === 'area' ? 'area' : 'logo' })));
     } else {
       setMarcadores([]);
@@ -127,7 +127,7 @@ export default function EditorMapa() {
 
   // Grava no banco o estado de um marcador: null apaga, objeto cria ou atualiza (recria com a mesma posição e tamanho)
   async function aplicarEstado(localId, estado) {
-    const { data: existente, error: erroBusca } = await supabase
+    const { data: existente, error: erroBusca } = await neon
       .from('marcadores')
       .select('id')
       .eq('mapa_id', mapa.id)
@@ -136,14 +136,14 @@ export default function EditorMapa() {
     if (erroBusca) throw erroBusca;
     if (!estado) {
       if (existente) {
-        const { error } = await supabase.from('marcadores').delete().eq('id', existente.id);
+        const { error } = await neon.from('marcadores').delete().eq('id', existente.id);
         if (error) throw error;
       }
     } else if (existente) {
-      const { error } = await supabase.from('marcadores').update(estado).eq('id', existente.id);
+      const { error } = await neon.from('marcadores').update(estado).eq('id', existente.id);
       if (error) throw error;
     } else {
-      const { error } = await supabase.from('marcadores').insert({ mapa_id: mapa.id, local_id: localId, ...estado });
+      const { error } = await neon.from('marcadores').insert({ mapa_id: mapa.id, local_id: localId, ...estado });
       if (error) throw error;
     }
     await carregar();
@@ -223,9 +223,8 @@ export default function EditorMapa() {
       const novoId = crypto.randomUUID();
       const caminho = `mapas/${novoId}.webp`;
 
-      const { error: erroUp } = await supabase.storage.from(BUCKET_MIDIA).upload(caminho, pronta, { contentType: 'image/webp', upsert: true });
-      if (erroUp) throw erroUp;
-      const { error: erroInsert } = await supabase.from('mapas').insert({
+      await enviarArquivoPronto(caminho, pronta); // vai para o Vercel Blob
+      const { error: erroInsert } = await neon.from('mapas').insert({
         id: novoId,
         nome: `Mapa ${new Date().toLocaleDateString('pt-BR')}`,
         imagem_path: caminho,
@@ -238,13 +237,13 @@ export default function EditorMapa() {
       if (mapa) {
         const copias = marcadores.map((m) => ({ mapa_id: novoId, local_id: m.local_id, x: m.x, y: m.y, tamanho: m.tamanho, ativo: m.ativo, estilo: m.estilo }));
         if (copias.length) {
-          const { error } = await supabase.from('marcadores').insert(copias);
+          const { error } = await neon.from('marcadores').insert(copias);
           if (error) throw error;
         }
-        const { error: erroDesativa } = await supabase.from('mapas').update({ ativo: false }).eq('ativo', true);
+        const { error: erroDesativa } = await neon.from('mapas').update({ ativo: false }).eq('ativo', true);
         if (erroDesativa) throw erroDesativa;
       }
-      const { error: erroAtivo } = await supabase.from('mapas').update({ ativo: true }).eq('id', novoId);
+      const { error: erroAtivo } = await neon.from('mapas').update({ ativo: true }).eq('id', novoId);
       if (erroAtivo) throw erroAtivo;
 
       // Mapa novo: o histórico antigo não vale mais
@@ -328,7 +327,7 @@ export default function EditorMapa() {
       if (moveu) {
         const depois = { ...antes, x, y };
         try {
-          const { error } = await supabase.from('marcadores').update({ x, y }).eq('id', marcador.id);
+          const { error } = await neon.from('marcadores').update({ x, y }).eq('id', marcador.id);
           if (error) throw error;
           registrar({ tipo: 'mover', localId: marcador.local_id, nome: nomeDoLocal(marcador.local_id)?.nome || 'Local', antes, depois });
           setMensagem({ tipo: 'ok', texto: 'Salvo! Posição atualizada.' });
@@ -360,7 +359,7 @@ export default function EditorMapa() {
     const antes = estadoDe(marcador);
     const depois = { ...antes, x, y };
     try {
-      const { error } = await supabase.from('marcadores').update({ x, y }).eq('id', marcador.id);
+      const { error } = await neon.from('marcadores').update({ x, y }).eq('id', marcador.id);
       if (error) throw error;
       registrar({ tipo: 'mover', localId: marcador.local_id, nome: nomeDoLocal(marcador.local_id)?.nome || 'Local', antes, depois });
       setMensagem({ tipo: 'ok', texto: 'Salvo! Posição atualizada.' });
@@ -417,7 +416,7 @@ export default function EditorMapa() {
     const antes = { ...estadoDe(marcador), tamanho: antesTamanho };
     const depois = { ...antes, tamanho: valor };
     try {
-      const { error } = await supabase.from('marcadores').update({ tamanho: valor }).eq('id', marcador.id);
+      const { error } = await neon.from('marcadores').update({ tamanho: valor }).eq('id', marcador.id);
       if (error) throw error;
       registrar({ tipo: 'tamanho', localId: marcador.local_id, nome: marcador.locais?.nome || 'Local', antes, depois });
       setMensagem({ tipo: 'ok', texto: 'Salvo! Tamanho atualizado.' });
@@ -434,7 +433,7 @@ export default function EditorMapa() {
     const antes = estadoDe(marcador);
     const depois = { ...antes, estilo: novo };
     try {
-      const { error } = await supabase.from('marcadores').update({ estilo: novo }).eq('id', marcador.id);
+      const { error } = await neon.from('marcadores').update({ estilo: novo }).eq('id', marcador.id);
       if (error) throw error;
       registrar({ tipo: 'estilo', localId: marcador.local_id, nome: marcador.locais?.nome || 'Local', antes, depois });
       setMensagem({
@@ -455,7 +454,7 @@ export default function EditorMapa() {
     const antes = estadoDe(marcador);
     const depois = { ...antes, ativo: !marcador.ativo };
     try {
-      const { error } = await supabase.from('marcadores').update({ ativo: depois.ativo }).eq('id', marcador.id);
+      const { error } = await neon.from('marcadores').update({ ativo: depois.ativo }).eq('id', marcador.id);
       if (error) throw error;
       registrar({ tipo: desativando ? 'desativar' : 'ativar', localId: marcador.local_id, nome: marcador.locais?.nome || 'Local', antes, depois });
       setMensagem({ tipo: 'ok', texto: desativando ? 'Salvo! Marcador desativado.' : 'Salvo! Marcador ativado.' });
@@ -471,7 +470,7 @@ export default function EditorMapa() {
     if (!window.confirm(`Remover "${marcador.locais?.nome}" do mapa? O local continua cadastrado e você pode desfazer ou posicionar de novo depois.`)) return;
     const antes = estadoDe(marcador);
     try {
-      const { error } = await supabase.from('marcadores').delete().eq('id', marcador.id);
+      const { error } = await neon.from('marcadores').delete().eq('id', marcador.id);
       if (error) throw error;
       registrar({ tipo: 'remover', localId: marcador.local_id, nome: marcador.locais?.nome || 'Local', antes, depois: null });
       setSelecionado(null);

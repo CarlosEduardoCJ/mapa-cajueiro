@@ -31,6 +31,9 @@ const Configuracoes = lazy(() => import('./pages/admin/Configuracoes.jsx'));
 const Destaques = lazy(() => import('./pages/admin/Destaques.jsx'));
 const Backup = lazy(() => import('./pages/admin/Backup.jsx'));
 const Seguranca = lazy(() => import('./pages/admin/Seguranca.jsx'));
+const EsqueciSenha = lazy(() => import('./pages/admin/EsqueciSenha.jsx'));
+const NovaSenha = lazy(() => import('./pages/admin/NovaSenha.jsx'));
+const CopiarImagens = lazy(() => import('./pages/admin/CopiarImagens.jsx'));
 const EventosAdminLista = lazy(() => import('./pages/admin/ConteudoRotas.jsx').then((m) => ({ default: m.EventosAdminLista })));
 const EventosAdminForm = lazy(() => import('./pages/admin/ConteudoRotas.jsx').then((m) => ({ default: m.EventosAdminForm })));
 const NoticiasAdminLista = lazy(() => import('./pages/admin/ConteudoRotas.jsx').then((m) => ({ default: m.NoticiasAdminLista })));
@@ -63,6 +66,8 @@ export default function App() {
 
         {/* Painel administrativo (/admin) */}
         <Route path="admin/login" element={<Login />} />
+        <Route path="admin/esqueci-senha" element={<EsqueciSenha />} />
+        <Route path="admin/nova-senha" element={<NovaSenha />} />
         <Route path="admin" element={<AdminLayout />}>
           <Route index element={<Dashboard />} />
           <Route path="locais" element={<Locais />} />
@@ -84,6 +89,7 @@ export default function App() {
           <Route path="configuracoes" element={<Configuracoes />} />
           <Route path="backup" element={<Backup />} />
           <Route path="seguranca" element={<Seguranca />} />
+          <Route path="copiar-imagens" element={<CopiarImagens />} />
         </Route>
 
         <Route path="*" element={<NaoEncontrado />} />

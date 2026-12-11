@@ -2,7 +2,7 @@
 // - estilo "logo": mostra o logo do local (ou a inicial, se não houver logo).
 // - estilo "area": círculo transparente sobre um logo que já está desenhado no mapa. Ao passar o mouse,
 //   focar ou tocar, aparece o anel amarelo e o nome do local num balão.
-import { urlImagem } from '../lib/supabase.js';
+import { urlImagem } from '../lib/neon.js';
 import { inicial } from '../lib/utils.js';
 
 export default function MarcadorMapa({ nome, logoPath, estilo = 'logo', className = '', style, ...resto }) {

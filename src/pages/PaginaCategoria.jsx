@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useIdioma } from '../i18n/IdiomaContext.jsx';
 import { grupoDoLocal, listarLocaisPublicados, nomeCategoria } from '../lib/locais.js';
-import { urlImagem } from '../lib/supabase.js';
+import { urlImagem } from '../lib/neon.js';
 import { useTitulo } from '../lib/seo.js';
 import { inicial } from '../lib/utils.js';
 import { ordenarComDestaque, useConfigDestaque } from '../lib/destaque.js';

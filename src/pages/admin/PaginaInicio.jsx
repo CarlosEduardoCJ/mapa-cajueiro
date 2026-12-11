@@ -1,6 +1,6 @@
 // Página inicial no painel: banners (foto do topo com textos) e ordem/visibilidade das seções.
 import { useEffect, useState } from 'react';
-import { supabase, urlImagem } from '../../lib/supabase.js';
+import { neon, urlImagem } from '../../lib/neon.js';
 import { enviarImagem, nomeUnico } from '../../lib/imagens.js';
 import { mensagemAmigavel } from '../../lib/erros.js';
 
@@ -25,8 +25,8 @@ export default function PaginaInicio() {
 
   async function carregar() {
     const [{ data: s }, { data: b }] = await Promise.all([
-      supabase.from('secoes_inicio').select('chave, ordem, visivel').order('ordem'),
-      supabase.from('banners').select('id, imagem_path, link, ordem, ativo, banners_traducoes ( idioma, titulo, subtitulo, texto_botao )').order('ordem'),
+      neon.from('secoes_inicio').select('chave, ordem, visivel').order('ordem'),
+      neon.from('banners').select('id, imagem_path, link, ordem, ativo, banners_traducoes ( idioma, titulo, subtitulo, texto_botao )').order('ordem'),
     ]);
     setSecoes(s || []);
     setBanners(b || []);
@@ -42,14 +42,14 @@ export default function PaginaInicio() {
     if (outro < 0 || outro >= secoes.length) return;
     const a = secoes[indice];
     const b = secoes[outro];
-    const { error: e1 } = await supabase.from('secoes_inicio').update({ ordem: b.ordem }).eq('chave', a.chave);
-    const { error: e2 } = await supabase.from('secoes_inicio').update({ ordem: a.ordem }).eq('chave', b.chave);
+    const { error: e1 } = await neon.from('secoes_inicio').update({ ordem: b.ordem }).eq('chave', a.chave);
+    const { error: e2 } = await neon.from('secoes_inicio').update({ ordem: a.ordem }).eq('chave', b.chave);
     if (e1 || e2) setMensagem({ tipo: 'erro', texto: mensagemAmigavel(e1 || e2, 'mudar a ordem') });
     await carregar();
   }
 
   async function alternarVisivel(secao) {
-    const { error } = await supabase.from('secoes_inicio').update({ visivel: !secao.visivel }).eq('chave', secao.chave);
+    const { error } = await neon.from('secoes_inicio').update({ visivel: !secao.visivel }).eq('chave', secao.chave);
     if (error) setMensagem({ tipo: 'erro', texto: mensagemAmigavel(error, 'salvar') });
     await carregar();
   }
@@ -144,24 +144,24 @@ function FormBanner({ banner, proximaOrdem, aoVoltar }) {
       let id = banner?.id;
       const base = { link: dados.link.trim() || null, ordem: Number(dados.ordem) || 0, ativo: dados.ativo };
       if (id) {
-        const { error } = await supabase.from('banners').update(base).eq('id', id);
+        const { error } = await neon.from('banners').update(base).eq('id', id);
         if (error) throw error;
       } else {
         id = nomeUnico();
         if (!imagem) throw new Error('Envie a foto do banner.');
-        const { error } = await supabase.from('banners').insert({ ...base, id, imagem_path: `banners/${id}.webp` });
+        const { error } = await neon.from('banners').insert({ ...base, id, imagem_path: `banners/${id}.webp` });
         if (error) throw error;
       }
       if (imagem) {
         const caminho = `banners/${id}.webp`;
         await enviarImagem(imagem, caminho);
-        const { error } = await supabase.from('banners').update({ imagem_path: caminho }).eq('id', id);
+        const { error } = await neon.from('banners').update({ imagem_path: caminho }).eq('id', id);
         if (error) throw error;
       }
       for (const idioma of ['pt', 'en', 'es']) {
         const t = trads[idioma];
         if (!t.titulo.trim() && !t.subtitulo.trim() && !t.texto_botao.trim()) continue;
-        const { error } = await supabase.from('banners_traducoes').upsert({
+        const { error } = await neon.from('banners_traducoes').upsert({
           banner_id: id,
           idioma,
           titulo: t.titulo.trim() || null,

@@ -5,7 +5,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../lib/AuthContext.jsx';
-import { supabase } from '../../lib/supabase.js';
+import { neon } from '../../lib/neon.js';
 import { mensagemAmigavel } from '../../lib/erros.js';
 import { DESTAQUE_PADRAO, esquecerConfigDestaque, hojeISO, normalizarConfigDestaque, situacaoDestaque } from '../../lib/destaque.js';
 
@@ -47,14 +47,14 @@ export default function Destaques() {
   const [salvando, setSalvando] = useState(false);
 
   useEffect(() => {
-    supabase
+    neon
       .from('configuracoes')
       .select('valor')
       .eq('chave', 'destaque')
       .maybeSingle()
       .then(({ data }) => setConfig(normalizarConfigDestaque(data?.valor ?? DESTAQUE_PADRAO)));
     if (podeLocais) {
-      supabase
+      neon
         .from('locais')
         .select('id, nome, status, destaque_inicio, destaque_fim, destaque, eh_demonstracao')
         .eq('destaque', true)
@@ -74,7 +74,7 @@ export default function Destaques() {
     e.preventDefault();
     setSalvando(true);
     setMensagem(null);
-    const { error } = await supabase.from('configuracoes').upsert({
+    const { error } = await neon.from('configuracoes').upsert({
       chave: 'destaque',
       valor: normalizarConfigDestaque(config),
       publico: true,

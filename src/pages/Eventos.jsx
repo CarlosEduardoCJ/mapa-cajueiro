@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { useIdioma } from '../i18n/IdiomaContext.jsx';
-import { supabase, urlImagem } from '../lib/supabase.js';
+import { neon, urlImagem } from '../lib/neon.js';
 import { escolherIdioma, formatarData } from '../lib/conteudo.js';
 import { useTitulo } from '../lib/seo.js';
 import { Link } from 'react-router-dom';
@@ -21,8 +21,8 @@ export function EventosLista() {
   useTitulo(`${t.eventosTitulo} — Mapa Cajueiro`);
 
   useEffect(() => {
-    if (!supabase) return;
-    supabase
+    if (!neon) return;
+    neon
       .from('eventos')
       .select(COLUNAS)
       .eq('status', 'publicado')
@@ -76,8 +76,8 @@ export function EventoDetalhe() {
   useTitulo(evento?.titulo ? `${evento.titulo} — Mapa Cajueiro` : `${t.eventosTitulo} — Mapa Cajueiro`);
 
   useEffect(() => {
-    if (!supabase) return;
-    supabase
+    if (!neon) return;
+    neon
       .from('eventos')
       .select(COLUNAS)
       .eq('slug', slug)

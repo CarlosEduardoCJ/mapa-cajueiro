@@ -2,8 +2,8 @@
 // Barra fixa embaixo com "Salvar" e "Salvar e publicar". Avisa se a pessoa sair com alterações não salvas.
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { supabase, BUCKET_MIDIA, urlImagem } from '../../lib/supabase.js';
-import { enviarImagem, nomeUnico } from '../../lib/imagens.js';
+import { neon, urlImagem } from '../../lib/neon.js';
+import { enviarImagem, nomeUnico, apagarImagens } from '../../lib/imagens.js';
 import { gerarSlug, inicial, linkWhatsApp, linkExterno } from '../../lib/utils.js';
 import { mensagemAmigavel } from '../../lib/erros.js';
 import { lerLinkGoogleMaps } from '../../lib/mapsLink.js';
@@ -82,7 +82,7 @@ export default function LocalForm() {
   // Carrega categorias e, se for edição, o local atual
   useEffect(() => {
     (async () => {
-      const { data: cats } = await supabase
+      const { data: cats } = await neon
         .from('categorias')
         .select('id, slug, tipo, ordem, categorias_traducoes ( nome, idioma )')
         .eq('ativo', true)
@@ -134,10 +134,10 @@ export default function LocalForm() {
   // Lê tudo do banco para o formulário (ao abrir e depois de salvar)
   async function carregarLocal() {
     const [{ data: local }, { data: trad }, { data: fotosBanco }, { data: outras }] = await Promise.all([
-      supabase.from('locais').select('*').eq('id', id).maybeSingle(),
-      supabase.from('locais_traducoes').select('*').eq('local_id', id).eq('idioma', 'pt').maybeSingle(),
-      supabase.from('fotos').select('id, path').eq('local_id', id).order('ordem'),
-      supabase.from('locais_traducoes').select('idioma, descricao, servicos, revisado').eq('local_id', id).in('idioma', ['en', 'es']),
+      neon.from('locais').select('*').eq('id', id).maybeSingle(),
+      neon.from('locais_traducoes').select('*').eq('local_id', id).eq('idioma', 'pt').maybeSingle(),
+      neon.from('fotos').select('id, path').eq('local_id', id).order('ordem'),
+      neon.from('locais_traducoes').select('idioma, descricao, servicos, revisado').eq('local_id', id).in('idioma', ['en', 'es']),
     ]);
     if (!local) {
       setMensagem({ tipo: 'erro', texto: 'Este local não foi encontrado. Ele pode ter sido apagado.' });
@@ -307,17 +307,17 @@ export default function LocalForm() {
       // 1) Dados do local
       let localId = id;
       if (editando) {
-        const { error } = await supabase.from('locais').update(dados).eq('id', id);
+        const { error } = await neon.from('locais').update(dados).eq('id', id);
         if (error) throw error;
       } else {
-        const { data, error } = await supabase.from('locais').insert(dados).select('id').single();
+        const { data, error } = await neon.from('locais').insert(dados).select('id').single();
         if (error) throw error;
         localId = data.id;
       }
 
       // 2) Textos em português
       const servicos = form.servicos.split(',').map((s) => s.trim()).filter(Boolean);
-      const { error: erroTrad } = await supabase.from('locais_traducoes').upsert({
+      const { error: erroTrad } = await neon.from('locais_traducoes').upsert({
         local_id: localId,
         idioma: 'pt',
         descricao: form.descricao.trim() || null,
@@ -330,7 +330,7 @@ export default function LocalForm() {
       for (const idioma of ['en', 'es']) {
         const t = trads[idioma];
         if (!t.descricao.trim() && !t.servicos.trim()) continue;
-        const { error } = await supabase.from('locais_traducoes').upsert({
+        const { error } = await neon.from('locais_traducoes').upsert({
           local_id: localId,
           idioma,
           descricao: t.descricao.trim() || null,
@@ -344,28 +344,28 @@ export default function LocalForm() {
       if (logoNovo) {
         const caminho = `locais/${localId}/logo.webp`;
         await enviarImagem(logoNovo, caminho);
-        const { error } = await supabase.from('locais').update({ logo_path: caminho }).eq('id', localId);
+        const { error } = await neon.from('locais').update({ logo_path: caminho }).eq('id', localId);
         if (error) throw error;
       }
 
       // 5) Fotos: apaga as removidas, grava a ordem das existentes e envia as novas
       if (fotosRemovidas.length) {
         const caminhos = [];
-        const { data: apagar } = await supabase.from('fotos').select('path').in('id', fotosRemovidas);
+        const { data: apagar } = await neon.from('fotos').select('path').in('id', fotosRemovidas);
         (apagar || []).forEach((f) => caminhos.push(f.path));
-        const { error } = await supabase.from('fotos').delete().in('id', fotosRemovidas);
+        const { error } = await neon.from('fotos').delete().in('id', fotosRemovidas);
         if (error) throw error;
-        if (caminhos.length) await supabase.storage.from(BUCKET_MIDIA).remove(caminhos);
+        if (caminhos.length) await apagarImagens(caminhos);
       }
       for (let i = 0; i < fotos.length; i++) {
         const foto = fotos[i];
         if (foto.tipo === 'existente') {
-          const { error } = await supabase.from('fotos').update({ ordem: i }).eq('id', foto.id);
+          const { error } = await neon.from('fotos').update({ ordem: i }).eq('id', foto.id);
           if (error) throw error;
         } else {
           const caminho = `locais/${localId}/fotos/${nomeUnico()}.webp`;
           await enviarImagem(foto.file, caminho);
-          const { error } = await supabase.from('fotos').insert({ local_id: localId, path: caminho, ordem: i });
+          const { error } = await neon.from('fotos').insert({ local_id: localId, path: caminho, ordem: i });
           if (error) throw error;
         }
       }

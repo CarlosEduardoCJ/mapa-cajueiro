@@ -9,6 +9,7 @@ Leia este arquivo inteiro antes de escrever código. Ele resume o contexto do pr
 - O site está **pronto e no ar**: https://mapa-cajueiro-nu.vercel.app (`/pt`, `/en`, `/es`). O responsável considerou o projeto finalizado em 07/12/2026; daqui para frente são **atualizações**.
 - Repositório: https://github.com/CarlosEduardoCJ/mapa-cajueiro (**público**, para portfólio). A `main` é protegida: toda mudança entra por **pull request** (sem aprovação obrigatória).
 - Fluxo de trabalho: criar branch → commit → PR → a Vercel gera uma **prévia** (`mapa-cajueiro-git-<branch>-eduardo-db95.vercel.app`, exige login da Vercel) → o responsável testa e mescla → a Vercel publica a `main` sozinha.
+- **Sem Supabase (decisão do responsável, 10/12/2026):** banco e login da equipe no **Neon** (São Paulo); imagens no **Vercel Blob** (São Paulo). Como funciona, contas, variáveis e passo a passo: `neon/README.md`. O login do Neon ainda **não tem** o código no celular.
 - GitHub, Supabase e Vercel são contas do responsável. O projeto foi feito numa conta do Claude que **não é dele**; ele vai continuar na conta própria.
 
 ## 1. O que é o projeto
@@ -45,15 +46,17 @@ O responsável (Eduardo / Carlos Eduardo) e a Ana Júlia (front-end) estão **ap
 | Front-end | **React 19 + Vite 8**, em **JavaScript** (JSX), com CSS próprio usando variáveis (`src/styles/global.css`). Sem TypeScript |
 | Rotas | `react-router-dom` 7 |
 | Mapa | **Leaflet** + `react-leaflet` com tiles próprios |
-| Back-end | **Supabase** (PostgreSQL, Auth, Storage, RLS). **Sem servidor próprio** |
+| Back-end | **Neon** (Postgres pela Data API + login Neon Auth, São Paulo) e **Vercel Blob** (imagens, São Paulo). Código de servidor (funções da Vercel, região São Paulo): `api/imagens.js` (autoriza envio e remoção de imagens) e `api/login-neon.js` (repassa o login do painel para o Neon) |
 | Hospedagem | **Vercel** (gratuita), publicada a partir do GitHub |
 | Código | GitHub `CarlosEduardoCJ/mapa-cajueiro` |
 | Lovable | **Descartado** (não aproveitava o design e não há plano pago). Não sugerir de volta |
 | Emergent | Não faz parte da arquitetura |
 
-Não manter dois back-ends. Tudo passa pelo Supabase.
+O Supabase foi abandonado em 10/12/2026 a pedido do responsável (login do Neon com e-mail e senha, imagens no Vercel Blob). Não sugerir o Supabase de volta e não acrescentar outros serviços sem ele pedir.
 
-## 4. Supabase (já criado e configurado)
+## 4. Banco de dados (Neon) — e o registro do Supabase antigo
+
+> **Desde 10/12/2026 o site usa o Neon e o Vercel Blob (`neon/README.md`).** As tabelas, os gatilhos e as regras de acesso abaixo são **os mesmos no Neon** (migrações em `neon/migracoes/`; as de `supabase/migrations/` ficam como histórico). O que mudou: login no Neon Auth **sem código no celular** (`codigo_ok()` sempre libera), visitante com papel `anonymous`, imagens no Vercel Blob, contas criadas no Neon, limpeza do histórico a cada gravação. As partes que falam de painel, chaves, Storage, contas e limites **do Supabase** valem só como registro até o projeto antigo ser apagado.
 
 - Projeto: `mapa-cajueiro` — id `ltptfodjglcidxpsiada` — região São Paulo (`sa-east-1`) — plano gratuito. O responsável tem uma **segunda conta própria como dona** da organização no Supabase.
 - URL e chave pública ficam em `.env.local` (`VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`) e nas variáveis de ambiente da Vercel. `.env.local` **não** vai para o GitHub. A chave publishable é pública por natureza (vai para o navegador); quem protege os dados é o RLS.
@@ -113,7 +116,7 @@ insert into public.perfis (id, nome, papel)
 select id, 'Nome da pessoa', 'editor' from auth.users where email = 'EMAIL_DA_PESSOA';
 ```
 
-Os módulos do editor são liberados em `/admin/usuarios` (Pessoas e acessos).
+Os módulos do editor são liberados em `/admin/usuarios` (Pessoas e acessos). Com o banco no Neon, o perfil é criado no Neon (passo a passo em `neon/README.md`).
 
 ### Limites do plano gratuito
 
@@ -182,7 +185,7 @@ Públicas, com prefixo de idioma: `/pt`, `/en`, `/es` (ex.: `/pt/mapa`, `/en/map
 - SEO: título, descrição e metadados por página (`src/lib/seo.js`).
 - **Google**: o site está **liberado para indexação** (sem `noindex` no `index.html`). O `/admin` fica fora das buscas (`public/robots.txt` com `Disallow: /admin` e cabeçalho `X-Robots-Tag: noindex, nofollow`). Propriedade verificada no **Google Search Console** (prefixo de URL `https://mapa-cajueiro-nu.vercel.app/`) pelo arquivo `public/google7e4342b4e0cd628d.html` — **não apagar esse arquivo**. Ideia pendente: criar `sitemap.xml`.
 
-Administrativas (`src/pages/admin/`, menu conforme permissão): Início (Dashboard), Locais, Mapa, Destaques, Categorias, Eventos, Notícias, Página inicial, Sobre a cidade, Configurações, Pessoas e acessos (só admin), Histórico (só admin), Cópia de segurança (só admin), **Segurança da conta** (todos). Login em `/admin/login`; quem tem código ativo vê a tela "Código de acesso" (`CodigoLogin.jsx`) depois da senha.
+Administrativas (`src/pages/admin/`, menu conforme permissão): Início (Dashboard), Locais, Mapa, Destaques, Categorias, Eventos, Notícias, Página inicial, Sobre a cidade, Configurações, Pessoas e acessos (só admin), Histórico (só admin), Cópia de segurança (só admin), **Segurança da conta** (todos). Login em `/admin/login` (e-mail e senha do Neon); `/admin/esqueci-senha` e `/admin/nova-senha` criam ou trocam a senha pelo e-mail (é também o primeiro acesso de uma conta nova).
 
 ## 8. Regras do conteúdo
 
@@ -196,23 +199,23 @@ Administrativas (`src/pages/admin/`, menu conforme permissão): Início (Dashboa
 ## 8.0 Cabeçalhos de segurança (vercel.json)
 
 - O `vercel.json` manda cabeçalhos de segurança para todas as páginas: **CSP** (lista de onde o navegador pode carregar scripts, imagens e conexões), proibição de abrir o site dentro de outro site (`frame-ancestors 'none'` / `X-Frame-Options: DENY`), `nosniff`, `Referrer-Policy`, `Permissions-Policy` (câmera, microfone, localização e pagamento desligados; tela cheia liberada) e `Cross-Origin-Opener-Policy`. HSTS a Vercel já manda.
-- A CSP só libera o próprio site e o Supabase (`https://ltptfodjglcidxpsiada.supabase.co`). **Qualquer serviço externo novo** (ex.: captcha Turnstile, outro projeto Supabase, vídeo incorporado) **precisa ser liberado na CSP**, senão o navegador bloqueia. Teste na prévia da Vercel antes de mesclar. (Na prévia aparece um erro da barra de comentários `vercel.live`; é esperado e não existe no site de produção.)
+- A CSP só libera o próprio site, a Data API e o login do Neon (`…apirest…` e `…neonauth…`, São Paulo) e o Vercel Blob (imagens `*.public.blob.vercel-storage.com` e envio). No painel, o login do Neon passa pelo próprio site em `/neondb/auth` (`api/login-neon.js`), para o cookie da sessão funcionar também no Safari; o site público pega o token anônimo direto no Neon (`VITE_NEON_AUTH_URL`). **Qualquer serviço externo novo** (ex.: captcha Turnstile, outro projeto Supabase, vídeo incorporado) **precisa ser liberado na CSP**, senão o navegador bloqueia. Teste na prévia da Vercel antes de mesclar. (Na prévia aparece um erro da barra de comentários `vercel.live`; é esperado e não existe no site de produção.)
 - Não carregar scripts de CDN. A compressão de imagens roda sem web worker justamente para não baixar script do jsdelivr.
 
 ## 8.1 LGPD (já implementado — manter)
 
 - Controlador: Carlos Eduardo. Canal do titular: WhatsApp de suporte (vem de `configuracoes`).
 - A Política de Privacidade descreve o que o site faz **de verdade**. Se o site passar a coletar algo novo (formulário, estatísticas de visita, cookies de terceiros, mapa ou vídeo de terceiros carregado automaticamente), **atualize a política antes de publicar**.
-- Sem cookies de rastreamento nem analytics; por isso não há banner de cookies. Só o idioma (e a sessão do login do painel) ficam no `localStorage`.
+- Sem cookies de rastreamento nem analytics; por isso não há banner de cookies. Para o visitante, só o idioma fica no `localStorage`. A equipe logada recebe o cookie de sessão do login do painel (necessário, do próprio site).
 - Nada de terceiros carregado sem clique (Google Fonts, Maps, Instagram, WhatsApp só abrem quando a pessoa clica).
-- `historico` é apagado automaticamente após 12 meses (tarefa `limpar-historico-antigo` no `pg_cron`, todo dia às 6h17 UTC).
+- `historico` é apagado automaticamente após 12 meses (no Neon, a limpeza roda sempre que entra um registro novo no histórico).
 - Contato de comerciante só com autorização do dono; foto de pessoa só com autorização.
 
 ## 9. GitHub
 
 - Proteção da `main`: "Require a pull request before merging" ligado, **sem** aprovação obrigatória (o próprio autor não consegue aprovar o próprio PR).
 - Dependabot (alertas e atualizações de segurança), varredura de segredos e bloqueio de push com segredos: **ligados**.
-- Segredos do Actions: `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` (só a chave pública).
+- Os segredos do Actions `SUPABASE_URL` e `SUPABASE_PUBLISHABLE_KEY` eram do robô que mantinha o Supabase acordado (removido em 10/12/2026); podem ser apagados.
 - Ao abrir PR pela linha de comando nesta configuração, usar a API REST (`gh api repos/CarlosEduardoCJ/mapa-cajueiro/pulls ...`).
 - Outros repositórios do responsável: `pi-club` (rede social de clubes escolares do Piauí; PR #1 com README e `.env` fora do GitHub ainda aberto — o `.env` só tinha a chave pública) e `python_exercicios`.
 
@@ -224,7 +227,7 @@ Domínio oficial (quando existir: configurar na Vercel, liberar na CSP se mudar 
 
 Quatro pessoas mantêm o projeto após a formatura. Por isso:
 - Documentar em `README.md` como rodar, publicar e onde ficam os acessos (sem senhas).
-- Mais de um dono: hoje só o Supabase tem segunda conta dona. GitHub e Vercel estão só na conta do responsável (a Vercel gratuita não permite outro membro; se precisar, dá para publicar de novo a partir do GitHub em outra conta).
+- Mais de um dono: o Neon aceita membros na organização (no plano grátis, sem limite de membros); convide uma segunda pessoa como admin. GitHub e Vercel estão só na conta do responsável (a Vercel gratuita não permite outro membro; se precisar, dá para publicar de novo a partir do GitHub em outra conta).
 - Nada de credenciais no repositório.
 
 ## 12. Comandos
