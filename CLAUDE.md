@@ -212,14 +212,19 @@ Administrativas (`src/pages/admin/`, menu conforme permissão): Início (Dashboa
 
 Detalhes em `docs/assinaturas.md`. Resumo para não errar:
 
-- **Etapa 1 (19/12/2026):** estrutura no banco + regra de visibilidade + testes, no branch `assinaturas-etapa-1`. **Não aplicada na produção.** O interruptor geral (`cobranca_config.ativa`) nasce **desligado**, e desligado o site fica exatamente como antes.
+- **Etapa 1 (19/12/2026, revisada no mesmo dia):** estrutura no banco + regra de visibilidade + testes, no branch `assinaturas-etapa-1` (PR #29, rascunho). **Não aplicada na produção.** O interruptor geral (`cobranca_config.ativa`) nasce **desligado**, e desligado o site fica exatamente como antes.
+- **Ordem aprovada das etapas:** painel financeiro → Asaas Sandbox → notificações → auditoria → piloto com um estabelecimento → só depois a ativação comercial definitiva. Cada etapa depende de aprovação.
+- **Antes de qualquer publicação:** validação obrigatória num **Supabase completo e isolado** (Auth, API, RLS e Storage, só dados fictícios). O Postgres local não tem API, Auth real nem Storage (limitações em `docs/assinaturas.md`, seção 11).
 - **Regra:** o local aparece se está `publicado` E (cobrança desligada OU isento OU assinatura cobrindo hoje). A tolerância é de 3 dias corridos, no fuso `America/Fortaleza`. Assinatura paga só vale com um pagamento confirmado e não estornado. Quem decide é a função `local_visivel_publico()`, nas 4 políticas públicas (locais, traduções, fotos, marcadores).
-- **A cobrança nunca muda o `status` editorial e nunca apaga dados.** Pagar não republica um local desativado pela equipe.
-- **Escrita financeira só pelas funções** (`registrar_pagamento`, `conceder_cortesia`, `definir_isencao`…). Elas exigem o módulo `financeiro` **e** o código do celular (`aal2`) e gravam em `auditoria_financeira`, que só recebe acréscimos e mascara dados pessoais.
+- **Períodos:** 1º pagamento conta do dia do pagamento (ou do fim da cortesia que estava valendo), nunca da data-limite; renovação mantém o vencimento; reativação após suspensão começa um período novo; pagamento fora de ordem só soma ao vencimento atual.
+- **Nada financeiro na tabela `locais`** (o visitante lê ela inteira pela API). Isenção fica em `isencoes_cobranca`.
+- **Ativação × emergência:** `ativacao_comercial_inicial()` acontece uma vez só e é a única que dá cortesia; `desligar_cobranca()` / `religar_cobranca()` são o interruptor de emergência e não dão cortesia nova.
+- **A cobrança nunca muda o `status` editorial e nunca apaga dados.** Pagar não republica um local desativado pela equipe. Gratuidade é cortesia: pagamento de valor zero é recusado.
+- **Escrita financeira só pelas funções** (`registrar_pagamento`, `conceder_cortesia`, `definir_isencao`…). Elas exigem o módulo `financeiro` **e** o código do celular (`aal2`) e gravam em `auditoria_financeira`, que só recebe acréscimos e mascara dados pessoais. A chave de idempotência repetida com outros dados dá erro.
 - **Decisões aprovadas:** cortesia de transição de 30 dias a partir da ativação; preços personalizados por local; Babau Tur é comercial; isenção um a um, para pontos turísticos não comerciais e serviços públicos; destaques continuam separados; prazo de guarda dos registros financeiros a definir com contador.
-- **Testes:** `bash scripts/testar-banco-local.sh` num Postgres 17 local, com dados fictícios. **Nunca testar no banco de produção.**
+- **Testes:** `bash scripts/testar-banco-local.sh` num Postgres 17 local, com dados fictícios (136 testes + 4 de concorrência + reversão), e `bash scripts/testar-protecoes-do-script.sh`. O script só aceita conexão deste computador e só apaga um `mapa_teste` que ele mesmo marcou. **Nunca testar no banco de produção.**
 - **Asaas e WhatsApp:** ainda não. Quando vierem, a chave do Asaas fica só nos segredos das Edge Functions do Supabase (é o único código de servidor permitido) e os avisos do Asaas entram por `registrar_evento_integracao()`. Não contar com os 100 Pix grátis do Asaas para cobranças geradas pela API sem confirmar.
-- **Antes de ligar a cobrança:** atualizar a Política de Privacidade (dados de quem paga) e decidir a hospedagem comercial (seção 3).
+- **Antes da ativação comercial:** atualizar a Política de Privacidade (dados de quem paga) e decidir a hospedagem comercial (seção 3).
 
 ## 9. GitHub
 

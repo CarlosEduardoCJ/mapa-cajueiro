@@ -50,11 +50,14 @@ $N/bin/pg_ctl -D ~/pg17/dados -o "-p 54329" -l ~/pg17/log.txt start
 
 # 2. Na pasta do projeto
 PGSHARE=$N/share/postgresql bash scripts/testar-banco-local.sh
+bash scripts/testar-protecoes-do-script.sh   # confere que o script recusa conexões que não são locais
 ```
 
 (No Windows ou no Mac, use o pacote `@embedded-postgres` do seu sistema, ou um Postgres 17 instalado. O script só precisa do `psql` e de um Postgres 17 em `localhost:54329`.)
 
-O script monta o banco do zero com as migrações, confere que a migração nova não muda nada para o visitante enquanto a cobrança está desligada, roda os testes e testa a reversão. Detalhes em `docs/assinaturas.md`.
+O script monta o banco do zero com as migrações, confere que a migração nova não muda nada para o visitante enquanto a cobrança está desligada, roda os testes (inclusive de concorrência) e testa a reversão. Ele **apaga e recria** o banco `mapa_teste`, por isso só aceita conexão deste computador (recusa `PGSERVICE` e `PGHOST`/`PGHOSTADDR` remotos, e servidores com cara de Supabase) e só apaga um `mapa_teste` que ele mesmo criou e marcou.
+
+O banco local não tem a API, o login real nem o Storage do Supabase. Antes de publicar, a migração precisa ser validada também num Supabase completo e isolado. Detalhes em `docs/assinaturas.md`.
 
 ## Estrutura
 
@@ -64,6 +67,7 @@ O script monta o banco do zero com as migrações, confere que a migração nova
 - `supabase/reverter/` — scripts para desfazer migrações (nunca rodam sozinhos).
 - `supabase/tests/` — testes do banco (`local/` tem a imitação do Supabase e os dados fictícios).
 - `scripts/testar-banco-local.sh` — roda todos os testes do banco num Postgres local.
+- `scripts/testar-protecoes-do-script.sh` — confere as proteções do script acima.
 - `docs/assinaturas.md` — sistema de assinaturas dos estabelecimentos.
 - `docs/referencias/` — logo, protótipo aprovado e imagens de referência.
 
