@@ -37,11 +37,34 @@ Abra http://localhost:5173 no navegador.
 - **Banco e login:** Supabase, projeto `mapa-cajueiro` (região São Paulo). Novos administradores são convidados pelo painel do Supabase (Authentication → Users).
 - **Nunca** coloque a chave `service_role` ou senhas neste repositório.
 
+## Testes do banco (local, sem Docker)
+
+Os testes rodam num Postgres 17 no seu computador, **nunca** no banco de produção, e usam só dados fictícios.
+
+```bash
+# 1. Postgres 17.12 (mesma versão da produção), numa pasta FORA do projeto
+mkdir ~/pg17 && cd ~/pg17 && npm init -y && npm install @embedded-postgres/linux-x64@17.12.0-beta.19
+N=~/pg17/node_modules/@embedded-postgres/linux-x64/native
+$N/bin/initdb -D ~/pg17/dados -U postgres --auth=trust -E UTF8
+$N/bin/pg_ctl -D ~/pg17/dados -o "-p 54329" -l ~/pg17/log.txt start
+
+# 2. Na pasta do projeto
+PGSHARE=$N/share/postgresql bash scripts/testar-banco-local.sh
+```
+
+(No Windows ou no Mac, use o pacote `@embedded-postgres` do seu sistema, ou um Postgres 17 instalado. O script só precisa do `psql` e de um Postgres 17 em `localhost:54329`.)
+
+O script monta o banco do zero com as migrações, confere que a migração nova não muda nada para o visitante enquanto a cobrança está desligada, roda os testes e testa a reversão. Detalhes em `docs/assinaturas.md`.
+
 ## Estrutura
 
 - `src/pages/` — telas do site público (`Inicio`, `MapaCidade`, `Contato`) e do painel (`src/pages/admin/`).
 - `src/lib/` — conexão com o Supabase, upload de imagens, login.
-- `supabase/migrations/` — registro das migrações já aplicadas no banco. Mudanças novas no banco entram como nova migração.
+- `supabase/migrations/` — registro das migrações. Mudanças novas no banco entram como nova migração.
+- `supabase/reverter/` — scripts para desfazer migrações (nunca rodam sozinhos).
+- `supabase/tests/` — testes do banco (`local/` tem a imitação do Supabase e os dados fictícios).
+- `scripts/testar-banco-local.sh` — roda todos os testes do banco num Postgres local.
+- `docs/assinaturas.md` — sistema de assinaturas dos estabelecimentos.
 - `docs/referencias/` — logo, protótipo aprovado e imagens de referência.
 
 Regras de trabalho e decisões do projeto estão em `CLAUDE.md`.
