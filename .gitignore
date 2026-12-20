@@ -10,3 +10,6 @@ dist
 
 # Arquivo do sistema operacional Mac
 .DS_Store
+
+# Capturas geradas pelos testes de tela (scripts/teste-telas)
+scripts/teste-telas/capturas/

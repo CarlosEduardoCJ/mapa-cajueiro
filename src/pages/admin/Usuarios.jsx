@@ -13,6 +13,8 @@ const MODULOS = [
   { chave: 'midia', rotulo: 'Imagens' },
   { chave: 'traducoes', rotulo: 'Traduções' },
   { chave: 'configuracoes', rotulo: 'Configurações e página Sobre' },
+  // O banco só libera o Financeiro para quem também entrou com o código do celular
+  { chave: 'financeiro', rotulo: 'Financeiro (assinaturas e pagamentos; exige o código do celular)' },
 ];
 
 export default function Usuarios() {

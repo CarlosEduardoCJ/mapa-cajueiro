@@ -121,8 +121,24 @@ montar_base() {
 }
 
 aplicar_nova() {
-  for m in "$RAIZ"/supabase/migrations/*assinaturas*.sql; do "${PSQL[@]}" -1 -f "$m"; done
+  local primeira=1
+  for m in "$RAIZ"/supabase/migrations/*assinaturas*.sql; do
+    "${PSQL[@]}" -1 -f "$m"
+    if [ "$primeira" = 1 ]; then   # retrato da estrutura só com a Etapa 1 (para conferir a reversão da Etapa 2)
+      "${PSQL[@]}" -At -f "$RAIZ/supabase/tests/local/03_retrato_estrutura.sql" > "$SAIDA/estrutura_etapa1.txt"
+      primeira=0
+    fi
+  done
 }
+
+# --so-montar: monta o banco com todas as migrações e dados fictícios e para
+# (usado pelos testes de tela em scripts/teste-telas/). O banco fica pronto.
+if [ "${1:-}" = "--so-montar" ]; then
+  montar_base
+  aplicar_nova
+  echo "Banco local \"$BANCO\" montado com todas as migrações e dados fictícios."
+  exit 0
+fi
 
 echo "1) Banco igual à produção de hoje + dados fictícios"
 montar_base
@@ -140,13 +156,22 @@ else
 fi
 
 echo "4) Testes de regras e de segurança"
-"${PSQL[@]}" -f "$RAIZ/supabase/tests/assinaturas.test.sql"
+for t in "$RAIZ"/supabase/tests/*.test.sql; do "${PSQL[@]}" -f "$t"; done
 
 echo "5) Testes de concorrência (duas sessões ao mesmo tempo)"
 bash "$RAIZ/supabase/tests/assinaturas_concorrencia.sh"
 
 echo "6) Reversão: desfaz a migração e confere que volta ao estado de antes"
-"${PSQL[@]}" -1 -f "$RAIZ"/supabase/reverter/*assinaturas*.sql
+# do mais novo para o mais antigo (a Etapa 2 sai antes da Etapa 1)
+REVERTERS=$(ls "$RAIZ"/supabase/reverter/*assinaturas*.sql | sort -r)
+"${PSQL[@]}" -1 -f "$(head -1 <<< "$REVERTERS")"
+"${PSQL[@]}" -At -f "$RAIZ/supabase/tests/local/03_retrato_estrutura.sql" > "$SAIDA/estrutura_so_etapa1.txt"
+if [ "$(wc -l <<< "$REVERTERS")" -gt 1 ]; then
+  diff -u "$SAIDA/estrutura_etapa1.txt" "$SAIDA/estrutura_so_etapa1.txt" \
+    && echo "   OK: reverter só a etapa mais nova volta exatamente à etapa anterior." \
+    || { echo "   FALHOU: a reversão da etapa mais nova não voltou à anterior." >&2; exit 1; }
+fi
+for r in $(tail -n +2 <<< "$REVERTERS"); do "${PSQL[@]}" -1 -f "$r"; done
 "${PSQL[@]}" -At -f "$RAIZ/supabase/tests/local/02_retrato_publico.sql" > "$SAIDA/retrato_revertido.txt"
 "${PSQL[@]}" -At -f "$RAIZ/supabase/tests/local/03_retrato_estrutura.sql" > "$SAIDA/estrutura_revertida.txt"
 montar_base

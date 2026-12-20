@@ -31,6 +31,14 @@ const Configuracoes = lazy(() => import('./pages/admin/Configuracoes.jsx'));
 const Destaques = lazy(() => import('./pages/admin/Destaques.jsx'));
 const Backup = lazy(() => import('./pages/admin/Backup.jsx'));
 const Seguranca = lazy(() => import('./pages/admin/Seguranca.jsx'));
+// Financeiro (assinaturas dos estabelecimentos): só carrega para quem abre
+const FinanceiroLayout = lazy(() => import('./pages/admin/financeiro/FinanceiroLayout.jsx'));
+const FinResumo = lazy(() => import('./pages/admin/financeiro/Resumo.jsx'));
+const FinAssinaturas = lazy(() => import('./pages/admin/financeiro/Assinaturas.jsx'));
+const FinLocal = lazy(() => import('./pages/admin/financeiro/LocalFinanceiro.jsx'));
+const FinCobrancas = lazy(() => import('./pages/admin/financeiro/Cobrancas.jsx'));
+const FinResponsaveis = lazy(() => import('./pages/admin/financeiro/Responsaveis.jsx'));
+const FinConfig = lazy(() => import('./pages/admin/financeiro/ConfigFinanceiro.jsx'));
 const EventosAdminLista = lazy(() => import('./pages/admin/ConteudoRotas.jsx').then((m) => ({ default: m.EventosAdminLista })));
 const EventosAdminForm = lazy(() => import('./pages/admin/ConteudoRotas.jsx').then((m) => ({ default: m.EventosAdminForm })));
 const NoticiasAdminLista = lazy(() => import('./pages/admin/ConteudoRotas.jsx').then((m) => ({ default: m.NoticiasAdminLista })));
@@ -84,6 +92,14 @@ export default function App() {
           <Route path="configuracoes" element={<Configuracoes />} />
           <Route path="backup" element={<Backup />} />
           <Route path="seguranca" element={<Seguranca />} />
+          <Route path="financeiro" element={<FinanceiroLayout />}>
+            <Route index element={<FinResumo />} />
+            <Route path="assinaturas" element={<FinAssinaturas />} />
+            <Route path="local/:id" element={<FinLocal />} />
+            <Route path="cobrancas" element={<FinCobrancas />} />
+            <Route path="responsaveis" element={<FinResponsaveis />} />
+            <Route path="configuracoes" element={<FinConfig />} />
+          </Route>
         </Route>
 
         <Route path="*" element={<NaoEncontrado />} />
