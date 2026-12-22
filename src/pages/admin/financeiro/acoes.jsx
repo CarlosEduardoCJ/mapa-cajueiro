@@ -2,7 +2,7 @@
 // O banco confere permissão, valores e regras; a tela só ajuda a preencher e mostra a resposta.
 // Regras de envio (ver useEnvio): chave única por janela aberta, botão travado enquanto envia,
 // "pronto" só depois da confirmação do banco.
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   FORMAS, PERIODOS, centavosParaTexto, dataBR, diaParaMomento, hojeFortaleza, paraCentavos, reais,
 } from '../../../lib/financeiro.js';
@@ -115,6 +115,9 @@ export function DialogoPagamento({ assinatura, localNome, cobrancas, cobrancaIni
   const [motivo, setMotivo] = useState('');
   const [revisando, setRevisando] = useState(false);
   const [entrou, setEntrou] = useState(false);
+  // O momento do pagamento é fixado na 1ª tentativa e reaproveitado se a pessoa tentar de novo
+  // (a mesma chave precisa chegar com os mesmos dados, senão o banco recusa).
+  const momento = useRef(null);
 
   function escolherCobranca(id) {
     setCobrancaId(id);
@@ -126,11 +129,16 @@ export function DialogoPagamento({ assinatura, localNome, cobrancas, cobrancaIni
   const esperado = cobranca ? cobranca.valor_centavos : assinatura.valor_centavos;
   const diferente = centavos !== null && centavos !== esperado;
 
+  function momentoDo(d) {
+    if (!momento.current || momento.current.dia !== d) momento.current = { dia: d, valor: diaParaMomento(d) };
+    return momento.current.valor;
+  }
+
   async function enviar(e) {
     e.preventDefault();
     if (!revisando) { setRevisando(true); return; }
     const r = await envio.enviar('registrar_pagamento', {
-      p_assinatura_id: assinatura.id, p_valor_centavos: centavos, p_pago_em: diaParaMomento(dia),
+      p_assinatura_id: assinatura.id, p_valor_centavos: centavos, p_pago_em: momentoDo(dia),
       p_forma: forma, p_chave_idempotencia: envio.chave, p_cobranca_id: cobrancaId || null,
       p_motivo: motivo.trim() || null,
     }, 'registrar o pagamento');

@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Link, NavLink, Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../../lib/AuthContext.jsx';
 import CodigoLogin from './CodigoLogin.jsx';
+import { FINANCEIRO_HABILITADO } from '../../lib/financeiro.js';
 
 // Ícones de traço do menu (SVG, sem emoji)
 const ICONES = {
@@ -92,7 +93,7 @@ export default function AdminLayout() {
     {
       titulo: 'Financeiro',
       itens: [
-        { to: '/admin/financeiro', rotulo: 'Assinaturas e pagamentos', icone: 'financeiro', ok: podeUsar('financeiro') },
+        { to: '/admin/financeiro', rotulo: 'Assinaturas e pagamentos', icone: 'financeiro', ok: FINANCEIRO_HABILITADO && podeUsar('financeiro') },
       ],
     },
     {

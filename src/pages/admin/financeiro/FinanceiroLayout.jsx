@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet } from 'react-router-dom';
 import { useAuth } from '../../../lib/AuthContext.jsx';
 import { supabase } from '../../../lib/supabase.js';
+import { FINANCEIRO_HABILITADO } from '../../../lib/financeiro.js';
 
 const ABAS = [
   { to: '/admin/financeiro', rotulo: 'Resumo', fim: true },
@@ -19,8 +20,18 @@ export default function FinanceiroLayout() {
   const [nivel, setNivel] = useState(null); // 'aal1' | 'aal2'
 
   useEffect(() => {
+    if (!FINANCEIRO_HABILITADO) return;
     supabase.auth.mfa.getAuthenticatorAssuranceLevel().then(({ data }) => setNivel(data?.currentLevel || 'aal1'));
   }, []);
+
+  // Desligado neste ambiente (prévia da Vercel e produção até a liberação): nada é consultado
+  if (!FINANCEIRO_HABILITADO) {
+    return (
+      <div className="aviso aviso-info" style={{ maxWidth: 640 }}>
+        O módulo Financeiro ainda não está liberado neste ambiente. Ele está em homologação.
+      </div>
+    );
+  }
 
   if (!podeUsar('financeiro')) {
     return (

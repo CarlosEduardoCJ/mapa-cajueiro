@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '../../lib/supabase.js';
 import { mensagemAmigavel } from '../../lib/erros.js';
+import { FINANCEIRO_HABILITADO } from '../../lib/financeiro.js';
 
 const MODULOS = [
   { chave: 'locais', rotulo: 'Locais' },
@@ -13,8 +14,9 @@ const MODULOS = [
   { chave: 'midia', rotulo: 'Imagens' },
   { chave: 'traducoes', rotulo: 'Traduções' },
   { chave: 'configuracoes', rotulo: 'Configurações e página Sobre' },
-  // O banco só libera o Financeiro para quem também entrou com o código do celular
-  { chave: 'financeiro', rotulo: 'Financeiro (assinaturas e pagamentos; exige o código do celular)' },
+  // O banco só libera o Financeiro para quem também entrou com o código do celular.
+  // A opção só aparece onde o módulo está liberado (ver FINANCEIRO_HABILITADO).
+  ...(FINANCEIRO_HABILITADO ? [{ chave: 'financeiro', rotulo: 'Financeiro (assinaturas e pagamentos; exige o código do celular)' }] : []),
 ];
 
 export default function Usuarios() {

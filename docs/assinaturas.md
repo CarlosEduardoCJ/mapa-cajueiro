@@ -252,6 +252,10 @@ Menu **Financeiro → Assinaturas e pagamentos** (`/admin/financeiro`). Só apar
 - se a resposta se perde (internet), a tela diz **"Não confirmado"** e pede para clicar de novo, sem duplicar;
 - operações críticas pedem que a pessoa digite CONFIRMAR: estorno, cancelamento, isenção, alterar vencimento. Desligar e religar a cobrança pedem DESLIGAR ou RELIGAR.
 
+**Desligado por padrão:** o módulo só aparece onde a variável de ambiente `VITE_FINANCEIRO_HABILITADO` vale `sim`. Na prévia da Vercel e na produção ela não existe, então as telas não aparecem nem consultam o banco de produção (testes T0a a T0c, com a versão de produção do site). Ligar só depois da homologação, com aprovação.
+
+**Pagamento "de hoje":** vai com o horário do momento (dias anteriores vão como meio-dia em Fortaleza), e esse horário é fixado na 1ª tentativa para que tentar de novo use exatamente os mesmos dados. Um teste rodado de manhã achou o erro: antes, o pagamento de hoje era enviado como meio-dia e o banco o recusava como data futura até as 12h.
+
 **Fora do painel nesta fase:** a ativação comercial inicial (última etapa do plano), Asaas e WhatsApp.
 
 ### 14.1 Testes da Etapa 2
@@ -260,7 +264,7 @@ Menu **Financeiro → Assinaturas e pagamentos** (`/admin/financeiro`). Só apar
 |---|---|---|
 | Regras do banco do painel | `supabase/tests/assinaturas_painel.test.sql` | 43 de 43 |
 | Concorrência (K5: a mesma cortesia duas vezes ao mesmo tempo) | `supabase/tests/assinaturas_concorrencia.sh` | 5 de 5 |
-| Telas num Chrome automático | `scripts/teste-telas/` | 38 de 38 (4 rodadas seguidas) |
+| Telas num Chrome automático | `scripts/teste-telas/` | 41 de 41 (3 rodadas seguidas, de manhã e à tarde) |
 | Prova contrária | 6 defeitos colocados na migração da Etapa 2 | 6 de 6 acusados |
 
 Os testes de tela rodam contra um **simulador da API** (`scripts/teste-telas/simulador-api.mjs`). Ele executa cada pedido no Postgres local com o papel e o "login" de quem chamou, então usa as permissões e o RLS reais do banco. Eles conferem: acesso, clique duplo, resposta perdida, erro do banco sem falso "pronto", confirmações digitadas, responsável com dois locais, simulação igual ao banco, e **ocultação e reativação vistas pelo visitante** (T30 a T38). Capturas em `scripts/teste-telas/capturas/`, para a revisão visual.
@@ -272,7 +276,7 @@ PGSHARE=<pasta share do Postgres> bash scripts/teste-telas/testar-telas.sh
 
 ### 14.2 Limitações e pendências
 
-- **Homologação num Supabase completo ainda não feita.** O simulador não é o PostgREST nem o login real (GoTrue/MFA) nem o Storage. A organização do Supabase não tem vaga grátis. O projeto escolhido para homologação ("karlloseduardo80@gmail.com's Project") estava em "restaurando" havia cerca de 23 horas em 20/12/2026 e não pôde ser lido. A rede do ambiente de desenvolvimento do Claude bloqueia os programas do Supabase.
+- **Homologação num Supabase completo ainda não feita.** O simulador não é o PostgREST nem o login real (GoTrue/MFA) nem o Storage. A organização do Supabase não tem vaga grátis. O projeto escolhido para homologação ("karlloseduardo80@gmail.com's Project") continuava em "restaurando" em 22/12/2026, cerca de 3 dias depois, e não pôde ser lido. A rede do ambiente de desenvolvimento do Claude bloqueia os programas do Supabase.
 - **Decisão para a ativação comercial:** um local com **assinatura paga ainda sem o 1º pagamento** no dia da ativação **some do site na hora**, porque a ativação só dá cortesia a quem não tem assinatura (visto no teste T31). Se o piloto deixar uma assinatura assim, ela precisa ser paga ou virar cortesia antes da ativação. A simulação mostra esses casos antes.
 - **Piloto financeiro:** com o interruptor desligado, o painel funciona normalmente (registrar pagamentos, cobranças, histórico) e nada some do site. É assim que o piloto com um estabelecimento roda, sem interruptor por local.
 - **Revisão visual da Ana Júlia:** pendente. As telas usam as cores, fontes, cartões e botões em pílula do painel.

@@ -4,6 +4,11 @@
 import { supabase } from './supabase.js';
 import { mensagemAmigavel } from './erros.js';
 
+// O módulo só aparece onde a variável VITE_FINANCEIRO_HABILITADO = "sim".
+// Na prévia da Vercel e na produção ela NÃO existe: as telas ficam desligadas e não falam
+// com o banco de produção. Ligar só depois da homologação e com aprovação do responsável.
+export const FINANCEIRO_HABILITADO = import.meta.env.VITE_FINANCEIRO_HABILITADO === 'sim';
+
 // ---------- dinheiro (o banco guarda tudo em centavos) ----------
 const formatoReais = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 
@@ -43,9 +48,11 @@ export function hojeFortaleza() {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Fortaleza' }).format(new Date());
 }
 
-// Dia do pagamento informado no formulário → meio-dia em Fortaleza
-// (evita que um pagamento "do dia 10" vire dia 9 ou 11 por causa do fuso)
+// Dia do pagamento informado no formulário → momento enviado ao banco.
+// Dia anterior: meio-dia em Fortaleza (evita que o "dia 10" vire 9 ou 11 por causa do fuso).
+// Hoje: o horário de agora (meio-dia de hoje ainda pode estar no futuro, e o banco recusa data futura).
 export function diaParaMomento(iso) {
+  if (iso === hojeFortaleza()) return new Date().toISOString();
   return `${iso}T12:00:00-03:00`;
 }
 

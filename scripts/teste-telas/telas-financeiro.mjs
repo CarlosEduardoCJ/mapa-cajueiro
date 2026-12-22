@@ -72,6 +72,24 @@ const navegador = await chromium.launch(chrome ? { executablePath: chrome } : {}
 try {
   await q(`insert into public.permissoes_editor (perfil_id, modulo) values ($1, 'financeiro') on conflict do nothing`, [uid('f1')]);
 
+  // ---------------------------------------------------------------- módulo desligado (como na prévia da Vercel e na produção)
+  {
+    const SEM = process.env.SITE_SEM_FINANCEIRO || 'http://localhost:5198';
+    const { ctx, pagina } = await novaPagina(navegador, 'a1');
+    const pedidos = [];
+    pagina.on('request', (r) => { if (/rpc\/fin_|cobranca_config|assinaturas|pagamentos/.test(r.url())) pedidos.push(r.url()); });
+    await pagina.goto(`${SEM}/admin`);
+    await pagina.waitForSelector('.admin-navegacao');
+    ok(!(await pagina.locator('.admin-navegacao', { hasText: 'Assinaturas e pagamentos' }).count()), 'T0a sem VITE_FINANCEIRO_HABILITADO o menu não mostra o Financeiro (nem para o admin)');
+    await pagina.goto(`${SEM}/admin/financeiro`);
+    await pagina.getByText('ainda não está liberado').waitFor({ timeout: 8000 }).catch(() => {});
+    ok(await pagina.getByText('ainda não está liberado').isVisible(), 'T0b o endereço direto mostra "ainda não está liberado"');
+    await pagina.goto(`${SEM}/admin/usuarios`);
+    await pagina.waitForTimeout(800);
+    ok(pedidos.length === 0, 'T0c com o módulo desligado, nenhuma consulta financeira sai do navegador', pedidos.join(' '));
+    await ctx.close();
+  }
+
   // ---------------------------------------------------------------- acesso
   {
     const { ctx, pagina } = await novaPagina(navegador, 'e1', { aal: 'aal1', comCodigo: false });
