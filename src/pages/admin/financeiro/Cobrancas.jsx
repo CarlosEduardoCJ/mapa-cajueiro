@@ -79,7 +79,7 @@ export default function Cobrancas() {
                     <td>{c.pago_em ? dataHoraBR(c.pago_em) : '—'}</td>
                     {ASAAS_HABILITADO ? (
                       <td>
-                        {asaas[c.cobranca_id]?.link_pagamento ? (
+                        {/^https:\/\//.test(asaas[c.cobranca_id]?.link_pagamento || '') ? (
                           <div className="fin-coluna" style={{ gap: 4 }}>
                             <a href={asaas[c.cobranca_id].link_pagamento} target="_blank" rel="noopener noreferrer">Link de pagamento</a>
                             <span className="fin-nota" style={{ margin: 0 }}>{SITUACOES_ASAAS[asaas[c.cobranca_id].asaas_status] || asaas[c.cobranca_id].asaas_status || '—'}</span>

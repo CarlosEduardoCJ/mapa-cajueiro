@@ -82,6 +82,8 @@ select public.integ_vincular_cobranca(teste.pegar('c2')::uuid, 'pay_2', 'https:/
 select public.integ_vincular_cobranca(teste.pegar('c3')::uuid, 'pay_3', 'https://sandbox.asaas.com/i/pay_3', null, null, 'PENDING');
 select teste.erro($$select public.integ_vincular_cobranca(teste.pegar('c2')::uuid, 'pay_outro', null, null, null, 'PENDING')$$,
   'C4 uma cobrança não troca de cobrança no Asaas sozinha', 'outra cobrança');
+select teste.erro($$select public.integ_vincular_cobranca(teste.pegar('c3')::uuid, 'pay_3', 'javascript:alert(1)', null, null, 'PENDING')$$,
+  'C5 link que não é https é recusado (a equipe nunca recebe um link perigoso)', 'só https');
 reset role;
 
 -- =====================================================================
