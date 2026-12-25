@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { supabase } from '../../../lib/supabase.js';
-import { ler } from '../../../lib/financeiro.js';
+import { AVISOS_HABILITADO, ler } from '../../../lib/financeiro.js';
 import { mensagemAmigavel } from '../../../lib/erros.js';
 import { Carregando, Dialogo, ErroEnvio, TabelaRolavel, useEnvio } from './comum.jsx';
 
@@ -45,12 +45,45 @@ function DialogoContato({ contato, aoFechar, aoConcluir }) {
   );
 }
 
+// Autorização para receber avisos no WhatsApp (LGPD): só com a forma de autorização registrada
+function DialogoWhatsapp({ contato, aoFechar, aoConcluir }) {
+  const envio = useEnvio();
+  const aceitar = !contato.aceita_whatsapp;
+  const [motivo, setMotivo] = useState('');
+  async function enviar(e) {
+    e.preventDefault();
+    const r = await envio.enviar('fin_consentimento_whatsapp', { p_contato_id: contato.id, p_aceita: aceitar, p_motivo: motivo.trim() },
+      aceitar ? 'registrar a autorização' : 'registrar o pedido para sair');
+    if (r.ok) aoConcluir(aceitar ? 'Autorização registrada. Os avisos vão para este WhatsApp.' : 'Pronto. Este responsável não recebe mais avisos.');
+  }
+  return (
+    <Dialogo titulo={aceitar ? 'Autorizar avisos no WhatsApp' : 'Parar os avisos no WhatsApp'} aoFechar={aoFechar} bloqueado={envio.enviando}>
+      <form onSubmit={enviar} className="fin-coluna">
+        <p className="fin-nota" style={{ margin: 0 }}>
+          {aceitar
+            ? 'Só marque se o próprio responsável autorizou receber avisos de cobrança neste número.'
+            : 'O responsável deixa de receber avisos. Os que ainda não saíram são cancelados.'}
+        </p>
+        <label className="campo">{aceitar ? 'Como autorizou (obrigatório)' : 'Como pediu para sair (obrigatório)'}
+          <input value={motivo} onChange={(e) => setMotivo(e.target.value)} placeholder={aceitar ? 'Ex.: assinou o termo em 10/01' : 'Ex.: respondeu SAIR'} />
+        </label>
+        <ErroEnvio erro={envio.erro} />
+        <div className="fin-botoes">
+          <button type="submit" className="btn btn-azul" disabled={envio.enviando || !motivo.trim()}>{envio.enviando ? 'Enviando…' : 'Confirmar'}</button>
+          <button type="button" className="btn btn-contorno" onClick={aoFechar} disabled={envio.enviando}>Cancelar</button>
+        </div>
+      </form>
+    </Dialogo>
+  );
+}
+
 export default function Responsaveis() {
   const [contatos, setContatos] = useState(null);
   const [locais, setLocais] = useState([]);
   const [erro, setErro] = useState(null);
   const [aviso, setAviso] = useState(null);
   const [editando, setEditando] = useState(undefined); // undefined = fechado, null = novo
+  const [whats, setWhats] = useState(null);           // responsável no diálogo de autorização
 
   const carregar = useCallback(async () => {
     const { data, error } = await supabase.from('contatos_financeiros').select('*').order('nome');
@@ -78,7 +111,7 @@ export default function Responsaveis() {
       {!contatos ? <Carregando /> : contatos.length === 0 ? <p className="fin-nota">Nenhum responsável cadastrado.</p> : (
         <TabelaRolavel>
           <table className="fin-tabela">
-            <thead><tr><th>Nome</th><th>Contato</th><th>Estabelecimentos</th><th /></tr></thead>
+            <thead><tr><th>Nome</th><th>Contato</th><th>Estabelecimentos</th>{AVISOS_HABILITADO ? <th>Avisos no WhatsApp</th> : null}<th /></tr></thead>
             <tbody>
               {contatos.map((c) => (
                 <tr key={c.id}>
@@ -88,6 +121,13 @@ export default function Responsaveis() {
                     {(porContato[c.id] || []).length === 0 ? <span className="fin-cinza">Nenhum</span>
                       : (porContato[c.id]).map((l) => <div key={l.local_id}><Link to={`/admin/financeiro/local/${l.local_id}`}>{l.local_nome}</Link></div>)}
                   </td>
+                  {AVISOS_HABILITADO ? (
+                    <td>
+                      {c.aceita_whatsapp ? 'Autorizados' : c.whatsapp_saiu_em ? 'Pediu para sair' : <span className="fin-cinza">Não autorizados</span>}
+                      {c.whatsapp ? <div><button className="btn btn-contorno admin-btn-pequeno" onClick={() => { setAviso(null); setWhats(c); }}>
+                        {c.aceita_whatsapp ? 'Parar avisos' : 'Registrar autorização'}</button></div> : null}
+                    </td>
+                  ) : null}
                   <td><button className="btn btn-contorno admin-btn-pequeno" onClick={() => { setAviso(null); setEditando(c); }}>Editar</button></td>
                 </tr>
               ))}
@@ -95,6 +135,7 @@ export default function Responsaveis() {
           </table>
         </TabelaRolavel>
       )}
+      {whats ? <DialogoWhatsapp contato={whats} aoFechar={() => setWhats(null)} aoConcluir={(t) => { setWhats(null); setAviso(t); carregar(); }} /> : null}
       {editando !== undefined ? (
         <DialogoContato contato={editando} aoFechar={() => setEditando(undefined)} aoConcluir={(t) => { setEditando(undefined); setAviso(t); carregar(); }} />
       ) : null}

@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../../lib/AuthContext.jsx';
 import { supabase } from '../../../lib/supabase.js';
-import { PERIODOS, centavosParaTexto, dataBR, dataHoraBR, hojeFortaleza, ler, paraCentavos, reais } from '../../../lib/financeiro.js';
+import { AVISOS_HABILITADO, ESTADOS_AVISO, PERIODOS, TIPOS_AVISO, centavosParaTexto, dataBR, dataHoraBR, hojeFortaleza, ler, paraCentavos, reais } from '../../../lib/financeiro.js';
 import { mensagemAmigavel } from '../../../lib/erros.js';
 import { Carregando, ConfirmacaoDigitada, Dialogo, ErroEnvio, Etiqueta, TabelaRolavel, confirmado, useEnvio } from './comum.jsx';
 
@@ -81,6 +81,71 @@ function DialogoPlano({ plano, aoFechar, aoConcluir }) {
         </div>
       </form>
     </Dialogo>
+  );
+}
+
+// Avisos por WhatsApp: estado, simulação de uma data e últimos avisos (só leitura nesta fase)
+function CartaoAvisos() {
+  const [cfg, setCfg] = useState(null);
+  const [data, setData] = useState(hojeFortaleza());
+  const [simulacao, setSimulacao] = useState(null);
+  const [ultimos, setUltimos] = useState(null);
+  const [erro, setErro] = useState(null);
+  useEffect(() => {
+    supabase.from('notificacoes_config').select('*').maybeSingle().then(({ data: d, error }) => (error ? setErro(mensagemAmigavel(error, 'carregar os avisos')) : setCfg(d)));
+    ler('fin_notificacoes', { p_dias: 30 }).then((r) => (r.ok ? setUltimos(r.dados) : setErro(r.erro)));
+  }, []);
+  useEffect(() => {
+    setSimulacao(null);
+    ler('fin_simular_notificacoes', { p_data: data }).then((r) => (r.ok ? setSimulacao(r.dados) : setErro(r.erro)));
+  }, [data]);
+  return (
+    <section className="cartao fin-coluna">
+      <div className="fin-linha-titulo">
+        <h2>Avisos por WhatsApp</h2>
+        <label className="fin-periodo">Simular o dia <input type="date" value={data} onChange={(e) => setData(e.target.value)} /></label>
+      </div>
+      {erro ? <div className="aviso aviso-erro">{erro}</div> : null}
+      {cfg ? (
+        <p className="fin-nota" style={{ margin: 0 }}>
+          Avisos {cfg.ativa ? <strong>ligados</strong> : <strong>desligados</strong>} · canal {cfg.canal === 'simulacao' ? 'simulação (nada é enviado)' : 'WhatsApp oficial'} ·
+          lembrete {cfg.dias_lembrete_antes} dias antes · limite {cfg.limite_diario} por dia e {cfg.limite_mensal} por mês.
+          Só recebe quem autorizou (veja Responsáveis).
+        </p>
+      ) : <Carregando />}
+      {!simulacao ? <Carregando /> : simulacao.length === 0 ? <div className="aviso aviso-ok">Nenhum aviso em {dataBR(data)}.</div> : (
+        <TabelaRolavel>
+          <table className="fin-tabela">
+            <thead><tr><th>Estabelecimento</th><th>Aviso</th><th>Para</th><th>Texto</th></tr></thead>
+            <tbody>
+              {simulacao.map((a, i) => (
+                <tr key={`${a.local_nome}-${a.tipo}-${i}`}>
+                  <td><strong>{a.local_nome}</strong></td><td>{TIPOS_AVISO[a.tipo]}</td><td>final {a.destino_final}</td><td>{a.texto}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </TabelaRolavel>
+      )}
+      {ultimos?.length ? (
+        <>
+          <h3 style={{ margin: 0 }}>Últimos 30 dias</h3>
+          <TabelaRolavel>
+            <table className="fin-tabela">
+              <thead><tr><th>Quando</th><th>Estabelecimento</th><th>Aviso</th><th>Situação</th></tr></thead>
+              <tbody>
+                {ultimos.map((n) => (
+                  <tr key={n.id}>
+                    <td>{dataHoraBR(n.criada_em)}</td><td>{n.local_nome}</td><td>{TIPOS_AVISO[n.tipo]}</td>
+                    <td>{ESTADOS_AVISO[n.estado]}{n.motivo ? <div className="fin-cinza">{n.motivo}</div> : null}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </TabelaRolavel>
+        </>
+      ) : null}
+    </section>
   );
 }
 
@@ -248,6 +313,8 @@ export default function ConfigFinanceiro() {
           </TabelaRolavel>
         )}
       </section>
+
+      {AVISOS_HABILITADO ? <CartaoAvisos /> : null}
 
       {dialogo?.tipo === 'interruptor' ? <DialogoInterruptor ligar={dialogo.ligar} aoFechar={() => setDialogo(null)} aoConcluir={concluir} /> : null}
       {dialogo?.tipo === 'plano' ? <DialogoPlano plano={dialogo.plano} aoFechar={() => setDialogo(null)} aoConcluir={concluir} /> : null}
