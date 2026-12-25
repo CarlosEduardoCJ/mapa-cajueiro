@@ -222,7 +222,7 @@ O que conferir lá: login com código no celular (`aal2`) bloqueando e liberando
 
 1. ~~**Base no banco**~~ (estrutura, regra de visibilidade, interruptor desligado, testes). PR #29.
 2. ~~**Painel financeiro**~~ (telas no `/admin`, seção 14). PR dependente do #29. Falta a homologação num Supabase completo e a revisão visual da Ana Júlia.
-3. **Asaas Sandbox** (Edge Functions e webhook, só no ambiente de testes do Asaas).
+3. **Asaas Sandbox** (Edge Functions e webhook, só no ambiente de testes do Asaas). *Código pronto e testado com simulador em 25/12/2026, branch `assinaturas-etapa-3`; falta o Sandbox de verdade. Ver `docs/asaas.md`.*
 4. **Notificações** (WhatsApp e avisos de vencimento).
 5. **Auditoria** (revisão das regras, da segurança e dos registros, inclusive com orientação contábil).
 6. **Piloto com um estabelecimento.**
