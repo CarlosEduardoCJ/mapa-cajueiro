@@ -351,6 +351,10 @@ begin
   if v_atual is not null and v_atual <> p_payment_id then
     raise exception 'Esta cobrança já está ligada a outra cobrança no Asaas.';
   end if;
+  -- o link vai para a tela da equipe: só endereço https (nunca "javascript:" ou outro esquema)
+  if (p_link is not null and p_link !~ '^https://[^\s"<>]+$') or (p_boleto is not null and p_boleto !~ '^https://[^\s"<>]+$') then
+    raise exception 'Link de pagamento inválido (só https).';
+  end if;
   update public.cobrancas
      set asaas_payment_id = p_payment_id, link_pagamento = p_link, boleto_url = p_boleto,
          pix_copia_cola = coalesce(p_pix, pix_copia_cola), asaas_status = p_status,
