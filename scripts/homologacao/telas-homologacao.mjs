@@ -172,6 +172,34 @@ try {
     ok(menu === 0, 'B12 editor sem o módulo financeiro não vê o menu Financeiro');
     await ctx.close();
   }
+  {
+    // B13: o site público nos 3 idiomas segue a regra de visibilidade do banco.
+    // Para um local visível e um oculto (pela regra local_visivel_publico, lida na hora),
+    // o visitante sem login abre a página do local em pt, en e es.
+    const linhas = q(`select l.slug || '|' || l.nome || '|' || public.local_visivel_publico(l.id) from locais l where l.status = 'publicado' order by l.slug`).split('\n').map((x) => x.split('|'));
+    const visivel = linhas.find((x) => x[2] === 'true');
+    const oculto = linhas.find((x) => x[2] === 'false');
+    const naoAchou = { pt: 'Conteúdo não encontrado.', en: 'Content not found.', es: 'Contenido no encontrado.' };
+    if (!visivel || !oculto) ok(false, 'B13 site público nos 3 idiomas', 'o banco não tem um local visível e um oculto para comparar');
+    for (const idioma of (visivel && oculto ? ['pt', 'en', 'es'] : [])) {
+      const ctx = await navegador.newContext({ viewport: { width: 1280, height: 900 } });
+      await ctx.addInitScript((i) => window.localStorage.setItem('mc_lang', i), idioma);
+      const p = await ctx.newPage();
+      const erros = []; p.on('pageerror', (e) => erros.push(e.message));
+      await p.goto(`${SITE}/${idioma}/locais/${visivel[0]}`);
+      await p.getByText(visivel[1]).first().waitFor({ timeout: 10000 }).catch(() => {});
+      const textoVisivel = await p.locator('main').innerText().catch(() => '');
+      await p.goto(`${SITE}/${idioma}/locais/${oculto[0]}`);
+      await p.getByText(naoAchou[idioma]).waitFor({ timeout: 10000 }).catch(() => {});
+      const textoOculto = await p.locator('main').innerText().catch(() => '');
+      const lang = await p.evaluate(() => document.documentElement.lang).catch(() => '');
+      ok(textoVisivel.includes(visivel[1]) && !textoVisivel.includes(naoAchou[idioma]) && textoOculto.includes(naoAchou[idioma]) && !textoOculto.includes(oculto[1]) && erros.length === 0,
+        `B13-${idioma} site público em ${idioma}: o local visível abre e o oculto mostra "não encontrado"`,
+        `visível ok=${textoVisivel.includes(visivel[1])}, oculto ok=${textoOculto.includes(naoAchou[idioma])}, lang=${lang}, erros=${erros.join('; ')}`);
+      if (idioma === 'en') await captura(p, 'hm-05-oculto-en');
+      await ctx.close();
+    }
+  }
 } catch (e) {
   ok(false, 'erro inesperado', e.message);
   for (const c of navegador.contexts()) for (const p of c.pages()) {
