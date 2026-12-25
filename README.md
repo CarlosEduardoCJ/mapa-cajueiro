@@ -57,7 +57,24 @@ bash scripts/testar-protecoes-do-script.sh   # confere que o script recusa conex
 
 O script monta o banco do zero com as migrações, confere que a migração nova não muda nada para o visitante enquanto a cobrança está desligada, roda os testes (inclusive de concorrência) e testa a reversão. Ele **apaga e recria** o banco `mapa_teste`, por isso só aceita conexão deste computador (recusa `PGSERVICE` e `PGHOST`/`PGHOSTADDR` remotos, e servidores com cara de Supabase) e só apaga um `mapa_teste` que ele mesmo criou e marcou.
 
-O banco local não tem a API, o login real nem o Storage do Supabase. Antes de publicar, a migração precisa ser validada também num Supabase completo e isolado. Detalhes em `docs/assinaturas.md`.
+### Testes das telas do Financeiro
+
+```bash
+cd scripts/teste-telas && npm install && cd ../..      # uma vez
+PGSHARE=$N/share/postgresql bash scripts/teste-telas/testar-telas.sh
+```
+
+Abre o painel num Chrome automático contra um **simulador da API** que usa o banco local (nunca o Supabase de produção), confere telas e banco e salva capturas em `scripts/teste-telas/capturas/`.
+
+O banco local não tem a API, o login real nem o Storage do Supabase. Por isso existe também a homologação num **Supabase completo e isolado**, no próprio computador (Docker + Supabase CLI, grátis):
+
+```bash
+bash scripts/homologacao/montar-supabase-local.sh
+node scripts/homologacao/homologar.mjs
+node scripts/homologacao/telas-homologacao.mjs   # depois de: cd scripts/homologacao && npm install
+```
+
+Detalhes em `docs/assinaturas.md`, seção 15.
 
 ## Estrutura
 
@@ -68,6 +85,8 @@ O banco local não tem a API, o login real nem o Storage do Supabase. Antes de p
 - `supabase/tests/` — testes do banco (`local/` tem a imitação do Supabase e os dados fictícios).
 - `scripts/testar-banco-local.sh` — roda todos os testes do banco num Postgres local.
 - `scripts/testar-protecoes-do-script.sh` — confere as proteções do script acima.
+- `scripts/teste-telas/` — testes das telas (simulador da API + Chrome automático).
+- `src/pages/admin/financeiro/` — telas do módulo Financeiro.
 - `docs/assinaturas.md` — sistema de assinaturas dos estabelecimentos.
 - `docs/referencias/` — logo, protótipo aprovado e imagens de referência.
 

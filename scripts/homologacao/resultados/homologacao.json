@@ -1,0 +1,337 @@
+{
+  "data": "2026-12-25T20:35:05.604Z",
+  "ambiente": "Supabase local completo (CLI + Docker): Postgres 17, GoTrue com TOTP, PostgREST, Storage",
+  "migracoes_aplicadas": [
+    "20261126000001_estrutura_perfis_permissoes.sql",
+    "20261126000002_conteudo.sql",
+    "20261126000003_seguranca_rls.sql",
+    "20261126000004_historico_storage_dados_iniciais.sql",
+    "20261126000005_marcadores_estilo.sql",
+    "20261204120000_historico_limpeza_12_meses.sql",
+    "20261204130000_indices_chaves_estrangeiras.sql",
+    "20261207120000_destaque_periodo_e_config.sql",
+    "20261207180000_codigo_no_celular.sql",
+    "20261219120000_assinaturas_base.sql",
+    "20261220120000_assinaturas_painel.sql",
+    "20261225120000_assinaturas_transicao.sql"
+  ],
+  "passaram": 63,
+  "total": 63,
+  "resultados": [
+    {
+      "passou": true,
+      "nome": "H00 a equipe (admin com código) envia uma logo ao Storage de verdade",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "H01 com a cobrança desligada, o visitante vê pela API exatamente o mesmo de antes (125 linhas)",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "H02 cadastro público desligado: ninguém cria conta pelo site",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "H03 senha certa sem o código dá um login de nível 1 (aal1)",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "H04 financeiro SEM digitar o código: o banco recusa (API real)",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "H05 financeiro sem o código não lê a tabela de assinaturas (RLS)",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "H06 depois do código de 6 números o login vira nível 2 (aal2), com TOTP de verdade",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "H07 com o código, o financeiro lê a situação dos 20 locais",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "H08 módulo financeiro numa conta SEM código cadastrado: recusado (o financeiro sempre exige o código)",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "H09 editor sem o módulo financeiro: recusado",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "H10 admin com código cadastrado mas sem digitá-lo neste login: recusado",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "H11 token adulterado (aal2 falso) é recusado pela API",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "H12 visitante não lê cobranca_config pela API",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "H12 visitante não lê planos pela API",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "H12 visitante não lê contatos_financeiros pela API",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "H12 visitante não lê isencoes_cobranca pela API",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "H12 visitante não lê assinaturas pela API",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "H12 visitante não lê cobrancas pela API",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "H12 visitante não lê pagamentos pela API",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "H12 visitante não lê eventos_integracao pela API",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "H12 visitante não lê auditoria_financeira pela API",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "H12 visitante não lê operacoes_financeiras pela API",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "H13 visitante não executa registrar_pagamento",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "H13 visitante não executa fin_situacao_locais",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "H13 visitante não executa fin_resumo",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "H13 visitante não executa definir_isencao",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "H13 visitante não executa local_visivel_em",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "H13 visitante não executa registrar_evento_integracao",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "H14 a única função que o visitante usa (local_visivel_publico) só responde sim/não",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "H15 a tabela locais (lida inteira pela API) não tem nenhuma coluna financeira",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "H16 cria plano mensal de R$ 50,00",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "H17 plano de R$ 0,00 é recusado (gratuidade é cortesia)",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "H18 responsável: clique duplo (mesma chave) devolve o mesmo cadastro",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "H19 cria assinatura paga do Local 01",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "H20 gera cobrança (não renova nada)",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "H21 pagamento registrado; o mesmo pagamento reenviado (resposta perdida) não duplica",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "H22 a mesma chave com outro valor dá erro",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "H23 1º pagamento conta do dia do pagamento",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "H24 simulação \"se a cobrança fosse ligada hoje, sem cortesias\": Local Teste 02, Local Teste 03, Local Teste 04, Local Teste 05, Local Teste 06, Local Teste 07, Local Teste 08, Local Teste 09, Local Teste 10, Local Teste 11, Local Teste 12, Local Teste 13, Local Teste 14, Local Teste 15, Local Teste 16, Local Teste 17, Local Teste 18",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "H24b ativação sem confirmar é recusada pela API real porque o Local 02 sumiria (caso T31)",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "H24c a prévia da ativação mostra o Local 02 e o motivo",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "H25 ativação comercial inicial no banco de teste: ligada, 16 cortesias de transição",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "H26 Local 01 (pago) aparece em todas as portas para o visitante",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "H27 Local 03 (sem assinatura) ganhou a cortesia de transição e aparece",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "H28 (T31) Local 02 some só porque o admin confirmou o número da prévia",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "H29 a ativação inicial não pode ser repetida",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "H30 venceu há 3 dias (último dia da tolerância): ainda aparece",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "H31 venceu há 4 dias: some da lista, busca, página, traduções, fotos e mapa (API real)",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "H32 (limite conhecido) imagem no bucket público continua abrindo pelo endereço direto",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "H33 (limite conhecido) a equipe logada continua vendo o local suspenso no site; testar em janela anônima",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "H34 pagar depois da suspensão é reativação (período novo a partir de hoje)",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "H35 depois do pagamento o local volta sozinho em todas as portas",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "H36 (preparação) Local 01 suspenso de novo",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "H37 isento aparece mesmo com a assinatura vencida",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "H38 a isenção e o motivo não aparecem para o visitante nem para o editor sem financeiro",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "H39 desligar a cobrança (emergência): todos os publicados voltam na hora",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "H40 só o admin religa a cobrança",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "H41 religar: o suspenso continua suspenso e nenhuma cortesia nova é criada",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "H42 admin lê a auditoria pela API, com CPF/nome mascarados",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "H43 editor financeiro (não admin) não lê a auditoria",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "H44 ninguém apaga a auditoria pela API",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "H45 estorno pela API; estornar de novo não faz nada a mais",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "H46 avisos do Supabase gravados em scripts/homologacao/resultados/avisos-supabase.txt (17)",
+      "detalhe": ""
+    }
+  ]
+}

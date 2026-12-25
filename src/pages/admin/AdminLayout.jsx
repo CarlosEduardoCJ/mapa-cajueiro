@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { Link, NavLink, Navigate, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '../../lib/AuthContext.jsx';
 import CodigoLogin from './CodigoLogin.jsx';
+import { FINANCEIRO_HABILITADO } from '../../lib/financeiro.js';
 
 // Ícones de traço do menu (SVG, sem emoji)
 const ICONES = {
@@ -21,6 +22,7 @@ const ICONES = {
   destaque: <path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9L12 3z" />,
   backup: <><path d="M12 3v12M7 10l5 5 5-5M4 19h16" /></>,
   seguranca: <><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z" /><path d="M9 12l2 2 4-4" /></>,
+  financeiro: <><rect x="2" y="6" width="20" height="13" rx="3" /><circle cx="12" cy="12.5" r="2.5" /><path d="M6 10v5M18 10v5" /></>,
   sair: <><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" /></>,
   menu: <><path d="M4 7h16M4 12h16M4 17h16" /></>,
   fechar: <><path d="M6 6l12 12M18 6L6 18" /></>,
@@ -86,6 +88,12 @@ export default function AdminLayout() {
         { to: '/admin/inicio', rotulo: 'Página inicial', icone: 'pagina', ok: podeUsar('inicio') },
         { to: '/admin/sobre', rotulo: 'Sobre a cidade', icone: 'sobre', ok: podeUsar('configuracoes') },
         { to: '/admin/configuracoes', rotulo: 'Configurações', icone: 'config', ok: podeUsar('configuracoes') },
+      ],
+    },
+    {
+      titulo: 'Financeiro',
+      itens: [
+        { to: '/admin/financeiro', rotulo: 'Assinaturas e pagamentos', icone: 'financeiro', ok: FINANCEIRO_HABILITADO && podeUsar('financeiro') },
       ],
     },
     {

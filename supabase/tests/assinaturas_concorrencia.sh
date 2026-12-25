@@ -15,6 +15,7 @@
 #   K2 o mesmo pagamento (mesma chave e dados) chegando 2 vezes → 1 pagamento, mesmo id
 #   K3 a mesma chave em DUAS assinaturas diferentes → uma entra, a outra dá erro
 #   K4 dois estornos do mesmo pagamento → o vencimento volta uma vez só
+#   K5 a mesma cortesia do painel (mesma chave) chegando 2 vezes → vale uma vez
 # =====================================================================
 set -uo pipefail
 [ "${BANCO:-}" = "mapa_teste" ] || { echo "Recusado: só roda no banco mapa_teste." >&2; exit 2; }
@@ -111,6 +112,19 @@ r="$(sql "select (select vence_em = public.somar_meses('$HOJE', 1, extract(day f
 if [ "$r" = "true|1" ] && [ "$(cat "$TMP/k4.b.saida")" = "0" ] && esperou k4; then
   ok "K4 dois estornos do mesmo pagamento ao mesmo tempo: o vencimento volta um período só"
 else nao "K4 dois estornos ao mesmo tempo" "resultado=$r"; fi
+
+# ---------- K5: o mesmo pedido do painel (chave de operação) duas vezes ao mesmo tempo ----------
+if [ "$(sql "select count(*) from pg_proc where proname = 'fin_conceder_cortesia'")" = "1" ]; then
+  L5="00000000-0000-0000-0001-000000000005"
+  sessao_a "select public.fin_conceder_cortesia('conc-k5-chave', '$L5', 10, 'teste: clique duplo')" k5 &
+  sessao_b "select public.fin_conceder_cortesia('conc-k5-chave', '$L5', 10, 'teste: clique duplo')" k5
+  wait
+  r="$(sql "select count(*) || '|' || coalesce(bool_and(vence_em = date '$HOJE' + 10)::text, 'nada')
+              from public.assinaturas where local_id = '$L5'")"
+  if [ "$r" = "1|true" ] && [ "$(cat "$TMP/k5.b.saida")" = "0" ] && esperou k5; then
+    ok "K5 a mesma cortesia pedida duas vezes ao mesmo tempo: uma assinatura, 10 dias (não 20)"
+  else nao "K5 a mesma cortesia duas vezes ao mesmo tempo" "resultado=$r saidaB=$(cat "$TMP/k5.b.saida") $(tr '\n' ' ' < "$TMP/k5.b")"; fi
+fi
 
 echo
 echo "$((TOTAL - FALHAS)) de $TOTAL testes de concorrência passaram."

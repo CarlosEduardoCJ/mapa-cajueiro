@@ -1,0 +1,17 @@
+WARN multiple_permissive_policies: Table `public.banners` has multiple permissive policies for role `authenticated` for action `SELECT`. Policies include `{"equipe gerencia banners","público lê b
+WARN multiple_permissive_policies: Table `public.banners_traducoes` has multiple permissive policies for role `authenticated` for action `SELECT`. Policies include `{"equipe gerencia traduções de
+WARN multiple_permissive_policies: Table `public.categorias` has multiple permissive policies for role `authenticated` for action `SELECT`. Policies include `{"equipe gerencia categorias","públic
+WARN multiple_permissive_policies: Table `public.categorias_traducoes` has multiple permissive policies for role `authenticated` for action `SELECT`. Policies include `{"equipe gerencia traduções
+WARN multiple_permissive_policies: Table `public.configuracoes` has multiple permissive policies for role `authenticated` for action `SELECT`. Policies include `{"equipe gerencia configurações","
+WARN multiple_permissive_policies: Table `public.eventos` has multiple permissive policies for role `authenticated` for action `SELECT`. Policies include `{"equipe gerencia eventos","público lê e
+WARN multiple_permissive_policies: Table `public.eventos_traducoes` has multiple permissive policies for role `authenticated` for action `SELECT`. Policies include `{"equipe gerencia traduções de
+WARN multiple_permissive_policies: Table `public.fotos` has multiple permissive policies for role `authenticated` for action `SELECT`. Policies include `{"equipe gerencia fotos","público lê fotos
+WARN multiple_permissive_policies: Table `public.locais` has multiple permissive policies for role `authenticated` for action `SELECT`. Policies include `{"equipe gerencia locais","público lê loc
+WARN multiple_permissive_policies: Table `public.locais_traducoes` has multiple permissive policies for role `authenticated` for action `SELECT`. Policies include `{"equipe gerencia traduções de 
+WARN multiple_permissive_policies: Table `public.mapas` has multiple permissive policies for role `authenticated` for action `SELECT`. Policies include `{"equipe gerencia mapas","público lê o map
+WARN multiple_permissive_policies: Table `public.marcadores` has multiple permissive policies for role `authenticated` for action `SELECT`. Policies include `{"equipe gerencia marcadores","públic
+WARN multiple_permissive_policies: Table `public.noticias` has multiple permissive policies for role `authenticated` for action `SELECT`. Policies include `{"equipe gerencia notícias","público lê
+WARN multiple_permissive_policies: Table `public.noticias_traducoes` has multiple permissive policies for role `authenticated` for action `SELECT`. Policies include `{"equipe gerencia traduções d
+WARN multiple_permissive_policies: Table `public.perfis` has multiple permissive policies for role `authenticated` for action `SELECT`. Policies include `{"admin gerencia perfis","ver o próprio p
+WARN multiple_permissive_policies: Table `public.permissoes_editor` has multiple permissive policies for role `authenticated` for action `SELECT`. Policies include `{"admin gerencia permissões","
+WARN multiple_permissive_policies: Table `public.secoes_inicio` has multiple permissive policies for role `authenticated` for action `SELECT`. Policies include `{"equipe gerencia seções","público

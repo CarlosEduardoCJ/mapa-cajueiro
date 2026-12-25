@@ -1,10 +1,8 @@
 # Assinaturas dos estabelecimentos
 
-> **Situação (19/12/2026): Etapa 1 revisada, pronta num branch (PR #29, rascunho), NÃO aplicada na produção.**
+> **Situação (25/12/2026):** Etapa 1 (base no banco) no PR #29 e Etapa 2 (painel financeiro) no PR #30, ambos em rascunho. **Nada aplicado na produção** (conferido só por leitura em 25/12: a estrutura da produção é idêntica à base de testes, 716 itens, sem nenhuma tabela financeira).
 > A cobrança está **desligada** por padrão. Enquanto ela estiver desligada, o site se comporta exatamente como antes.
-> **Antes de qualquer publicação** é obrigatória uma validação num Supabase completo e isolado (seção 11).
-
-Este documento explica o sistema de assinaturas para quem vai manter o projeto. O planejamento completo está no doc "Planejamento: assinaturas dos estabelecimentos".
+> **Homologação num Supabase completo e isolado: feita em 25/12/2026** (seção 15), com login de verdade (senha + código no celular), API, Storage e o Postgres do Supabase. Ela achou e corrigiu um defeito que o banco local não mostrava (seção 15.3).
 
 ---
 
@@ -88,6 +86,16 @@ São duas coisas diferentes:
 
 O banco não aceita `ativa = true` sem `ativacao_comercial_em` preenchida.
 
+**Prévia e trava da ativação (25/12/2026, migração `20261225120000_assinaturas_transicao`):** a ativação não esconde ninguém por acidente.
+
+| Função | O que faz |
+|---|---|
+| `fin_previa_ativacao()` | Para cada publicado, o que acontece se a ativação for feita hoje: `isento`, `ganha_cortesia`, `continua_coberto` ou `sumiria` (com o motivo: "assinatura paga ainda sem o 1º pagamento", "cortesia já vencida" ou "assinatura vencida há mais de 3 dias"). Aparece no painel em Configurações |
+| `ativacao_comercial_inicial(motivo)` | Igual a antes, mas **recusa** se alguém sumiria, dizendo quantos e quais |
+| `ativacao_comercial_inicial(motivo, quantos_somem)` | Ativa mesmo assim, se o admin digitar o número de locais que somem, **igual ao da prévia**. Número diferente (a situação mudou) é recusado. O número confirmado vai para a auditoria |
+
+Para regularizar um caso antes: registrar o 1º pagamento, **cancelar** a assinatura paga (aí o local entra na cortesia de transição), isentar, ou tirar o local do ar pelo status editorial. *Padrão escolhido pelo Claude em 25/12; a confirmar com o Eduardo.*
+
 ## 6. Tabelas novas
 
 | Tabela | Para quê |
@@ -164,9 +172,9 @@ O script principal:
 1. confere que a conexão é **deste computador** e que o servidor não é um Supabase (seção 10.1);
 2. monta um banco vazio com uma imitação mínima do Supabase (`supabase/tests/local/00_imitacao_supabase.sql`), as migrações que já estão em produção e dados **fictícios**;
 3. tira um retrato do que o visitante vê, aplica a migração nova e confere que o retrato é **idêntico** (interruptor desligado);
-4. roda os **136 testes** de `supabase/tests/assinaturas.test.sql` (tudo dentro de uma transação desfeita no fim). Os casos das correções da revisão de 19/12 têm o prefixo `R1` a `R7`;
-5. roda os **4 testes de concorrência** de `supabase/tests/assinaturas_concorrencia.sh` (duas sessões ao mesmo tempo: dois pagamentos, o mesmo pagamento duas vezes, a mesma chave em dois estabelecimentos, dois estornos);
-6. aplica a reversão e confere que a estrutura e os dados públicos voltam a ser os de antes.
+4. roda os **136 testes** de `supabase/tests/assinaturas.test.sql` e os **43** de `supabase/tests/assinaturas_painel.test.sql` (cada arquivo numa transação desfeita no fim). Os casos das correções da revisão de 19/12 têm o prefixo `R1` a `R7`;
+5. roda os **5 testes de concorrência** de `supabase/tests/assinaturas_concorrencia.sh` (duas sessões ao mesmo tempo: dois pagamentos, o mesmo pagamento duas vezes, a mesma chave em dois estabelecimentos, dois estornos, a mesma cortesia do painel duas vezes);
+6. reverte a Etapa 2 e confere que volta exatamente à Etapa 1; depois reverte a Etapa 1 e confere que a estrutura e os dados públicos voltam a ser os de antes.
 
 A estrutura local foi comparada com a da produção em 19/12/2026 (consulta só de leitura): **716 itens iguais** (colunas, regras, índices, políticas, funções, gatilhos, permissões, RLS e tipos).
 
@@ -207,12 +215,13 @@ O que conferir lá: login com código no celular (`aal2`) bloqueando e liberando
 ## 12. Reverter
 
 - **Desligar a cobrança** (sem mexer no banco): `desligar_cobranca('motivo')`. Todos os publicados voltam na hora, e os dados ficam guardados.
-- **Desfazer a migração:** `supabase/reverter/20261219120000_assinaturas_base_reverter.sql`. Apaga as tabelas financeiras (**exporte antes** se houver dados reais) e devolve as políticas ao texto original. Fica fora de `supabase/migrations/` para nunca rodar sozinha.
+- **Desfazer a Etapa 2:** `supabase/reverter/20261220120000_assinaturas_painel_reverter.sql`. Tira as funções do painel e a tabela de chaves de operação; não apaga dados financeiros. Volta exatamente à estrutura da Etapa 1 (o script de testes confere).
+- **Desfazer a Etapa 1:** `supabase/reverter/20261219120000_assinaturas_base_reverter.sql` (depois do da Etapa 2). Apaga as tabelas financeiras (**exporte antes** se houver dados reais) e devolve as políticas ao texto original. Os dois ficam fora de `supabase/migrations/` para nunca rodar sozinhos.
 
 ## 13. Ordem aprovada das etapas (cada uma depende de aprovação)
 
-1. ~~**Base no banco**~~ (esta etapa: estrutura, regra de visibilidade, interruptor desligado, testes).
-2. **Painel financeiro** (telas no `/admin`).
+1. ~~**Base no banco**~~ (estrutura, regra de visibilidade, interruptor desligado, testes). PR #29.
+2. ~~**Painel financeiro**~~ (telas no `/admin`, seção 14). PR dependente do #29. Falta a homologação num Supabase completo e a revisão visual da Ana Júlia.
 3. **Asaas Sandbox** (Edge Functions e webhook, só no ambiente de testes do Asaas).
 4. **Notificações** (WhatsApp e avisos de vencimento).
 5. **Auditoria** (revisão das regras, da segurança e dos registros, inclusive com orientação contábil).
@@ -220,3 +229,99 @@ O que conferir lá: login com código no celular (`aal2`) bloqueando e liberando
 7. **Ativação comercial definitiva** (`ativacao_comercial_inicial`).
 
 Portões que valem para todas: validação num Supabase completo e isolado antes de qualquer publicação (seção 11); Política de Privacidade atualizada (dados de quem paga) e hospedagem comercial decidida (o plano Hobby da Vercel tem restrições de uso comercial; avaliar Cloudflare Pages ou outra) **antes da ativação comercial**; não contar com os 100 Pix grátis do Asaas para cobranças geradas pela API sem confirmar.
+
+## 14. Etapa 2: painel financeiro (20/12/2026)
+
+Menu **Financeiro → Assinaturas e pagamentos** (`/admin/financeiro`). Só aparece para quem tem o módulo `financeiro`, e só abre com o login feito com o código do celular (`aal2`). Quem barra de verdade é o banco: sem isso, toda função recusa.
+
+| Aba | O que tem |
+|---|---|
+| Resumo | Recebido no período (só pagamentos confirmados e não estornados), a receber, cobranças vencidas, estornado; contagem por situação; o que vence em 15 dias; o que precisa de atenção (estorno antigo, preço a sincronizar) |
+| Assinaturas | Todos os locais com a situação calculada pelo banco e "se a cobrança fosse ligada". Clicar abre a **ficha financeira** do local |
+| Ficha do local | Registrar pagamento (com revisão e "o dinheiro já está na conta"), gerar cobrança, nova assinatura (preço personalizado ou plano), cortesia, isenção, responsável, alterar preço, alterar vencimento, cancelar, estornar; histórico de pagamentos, cobranças e assinaturas; auditoria (só admin) |
+| Cobranças | Pendentes, vencidas, pagas, canceladas e estornadas; registrar pagamento a partir da cobrança |
+| Responsáveis | Cadastro de quem paga; um responsável com vários estabelecimentos |
+| Configurações | Parâmetros (só leitura), estado do interruptor, desligar/religar (só admin), **simulação** de quem ficaria oculto numa data, planos |
+
+**Regras ficam no banco.** A tela não calcula vencimento, tolerância, situação nem quem fica oculto: ela mostra o que as funções devolvem.
+
+**Migração `20261220120000_assinaturas_painel`** (não aplicada na produção):
+
+- `local_coberto_em(local, data)`: a parte "coberto?" da regra (isenção ou assinatura válida). `local_visivel_em` passou a usá-la, com o mesmo resultado (os 136 testes da Etapa 1 rodam com ela). A simulação usa a mesma função que o site.
+- Leituras: `fin_situacao_locais(data)`, `fin_cobrancas()`, `fin_resumo(inicio, fim)`. Exigem permissão financeira.
+- Funções com **chave de operação** (contra clique duplo e reenvio): `fin_criar_assinatura`, `fin_conceder_cortesia`, `fin_criar_cobranca`, `fin_salvar_contato`, `fin_salvar_plano`. A mesma chave com os mesmos dados devolve o mesmo resultado; com outros dados, dá erro. A tabela `operacoes_financeiras` guarda só um resumo (hash) dos dados, nunca CPF ou nome. `registrar_pagamento` já tinha sua própria chave.
+- `fin_vincular_contato(assinatura, responsável)`.
+
+**Na tela:**
+
+- cada janela gera uma chave quando abre e a reaproveita se a pessoa tentar de novo;
+- o botão trava enquanto o pedido vai;
+- "pronto" só aparece depois que o banco confirma;
+- se a resposta se perde (internet), a tela diz **"Não confirmado"** e pede para clicar de novo, sem duplicar;
+- operações críticas pedem que a pessoa digite CONFIRMAR: estorno, cancelamento, isenção, alterar vencimento. Desligar e religar a cobrança pedem DESLIGAR ou RELIGAR.
+
+**Desligado por padrão:** o módulo só aparece onde a variável de ambiente `VITE_FINANCEIRO_HABILITADO` vale `sim`. Na prévia da Vercel e na produção ela não existe, então as telas não aparecem nem consultam o banco de produção (testes T0a a T0c, com a versão de produção do site). Ligar só depois da homologação, com aprovação.
+
+**Pagamento "de hoje":** vai com o horário do momento (dias anteriores vão como meio-dia em Fortaleza), e esse horário é fixado na 1ª tentativa para que tentar de novo use exatamente os mesmos dados. Um teste rodado de manhã achou o erro: antes, o pagamento de hoje era enviado como meio-dia e o banco o recusava como data futura até as 12h.
+
+**Fora do painel nesta fase:** a ativação comercial inicial (última etapa do plano), Asaas e WhatsApp.
+
+### 14.1 Testes da Etapa 2
+
+| O quê | Onde | Resultado (20/12/2026) |
+|---|---|---|
+| Regras do banco do painel | `supabase/tests/assinaturas_painel.test.sql` | 43 de 43 |
+| Concorrência (K5: a mesma cortesia duas vezes ao mesmo tempo) | `supabase/tests/assinaturas_concorrencia.sh` | 5 de 5 |
+| Telas num Chrome automático | `scripts/teste-telas/` | 41 de 41 (3 rodadas seguidas, de manhã e à tarde); 42 de 42 em 25/12 (com a prévia da ativação) |
+| Prova contrária | 6 defeitos colocados na migração da Etapa 2 | 6 de 6 acusados |
+
+Os testes de tela rodam contra um **simulador da API** (`scripts/teste-telas/simulador-api.mjs`). Ele executa cada pedido no Postgres local com o papel e o "login" de quem chamou, então usa as permissões e o RLS reais do banco. Eles conferem: acesso, clique duplo, resposta perdida, erro do banco sem falso "pronto", confirmações digitadas, responsável com dois locais, simulação igual ao banco, e **ocultação e reativação vistas pelo visitante** (T30 a T38). Capturas em `scripts/teste-telas/capturas/`, para a revisão visual.
+
+```bash
+cd scripts/teste-telas && npm install && cd ../..
+PGSHARE=<pasta share do Postgres> bash scripts/teste-telas/testar-telas.sh
+```
+
+### 14.2 Limitações e pendências
+
+- **Homologação num Supabase completo: feita em 25/12/2026** (seção 15). O projeto de testes hospedado continuava "restaurando" em 25/12; a homologação foi feita com o Supabase CLI e o Docker, no próprio computador, sem custo e sem conta nova.
+- **Ativação comercial × assinatura paga sem 1º pagamento (T31): resolvido em 25/12/2026** com a prévia e a trava (seção 5). Antes, esse local sumia do site na hora da ativação sem aviso.
+- **Piloto financeiro:** com o interruptor desligado, o painel funciona normalmente (registrar pagamentos, cobranças, histórico) e nada some do site. É assim que o piloto com um estabelecimento roda, sem interruptor por local.
+- **Revisão visual da Ana Júlia:** pendente. As telas usam as cores, fontes, cartões e botões em pílula do painel.
+
+## 15. Homologação num Supabase completo e isolado (25/12/2026)
+
+### 15.1 Como montar (grátis, no próprio computador, sem conta nova)
+
+Precisa de Docker e Node 18+. Nada fala com a produção.
+
+```bash
+bash scripts/homologacao/montar-supabase-local.sh     # sobe Postgres 17, Auth (código no celular ligado, cadastro desligado), API, Storage e Edge Functions
+node scripts/homologacao/homologar.mjs                # zera o banco local, aplica as migrações, cria contas fictícias e roda os testes H
+cd scripts/homologacao && npm install && cd ../..      # uma vez (Chrome automático)
+node scripts/homologacao/telas-homologacao.mjs        # telas com login de verdade (senha + código de 6 números)
+```
+
+- A pasta de trabalho fica fora do projeto (`~/mapa-cajueiro-homologacao`). As chaves que aparecem lá são as chaves **fixas de desenvolvimento local** do Supabase CLI (iguais em qualquer computador), não as da produção.
+- As imagens do Supabase vêm do Docker Hub (`SUPABASE_INTERNAL_IMAGE_REGISTRY=docker.io`), porque algumas redes bloqueiam o registro padrão.
+- Os scripts recusam qualquer endereço que não seja deste computador e conferem que o banco é um Supabase local completo antes de zerá-lo.
+- Para desligar: `~/mapa-cajueiro-homologacao/cli/node_modules/.bin/supabase stop --workdir ~/mapa-cajueiro-homologacao`.
+- A "passagem do tempo" (vencer há 3, 4 ou 10 dias) é simulada mudando datas **só no banco de teste**, como os testes locais já faziam.
+
+### 15.2 Resultado (25/12/2026)
+
+| O quê | Resultado |
+|---|---|
+| Testes H pela API real (`homologar.mjs`) | **63 de 63** |
+| Telas com login de verdade (`telas-homologacao.mjs`) | **12 de 12** |
+| Banco local (`testar-banco-local.sh`) | 137 + 43 + 22 (transição) + 5 de concorrência, reversão passo a passo |
+| Telas com o simulador (`teste-telas/`) | 42 de 42 |
+| Avisos do Supabase (`supabase db advisors`) | só avisos de desempenho antigos ("várias políticas de leitura" nas tabelas de conteúdo); **nenhum aviso de segurança** e nenhum nas tabelas financeiras. Lista em `scripts/homologacao/resultados/avisos-supabase.txt` |
+
+O que foi conferido de verdade: cadastro público desligado; senha sem código = nível 1 (aal1) e o banco recusa o financeiro; código TOTP verdadeiro = nível 2 (aal2); conta com o módulo mas sem código cadastrado é recusada; token adulterado (aal2 falso) é recusado pela API; o visitante não lê nenhuma tabela financeira nem executa nenhuma função financeira; `locais` não tem coluna financeira; com a cobrança desligada o visitante vê **exatamente** o mesmo de antes (125 linhas, pela API); clique duplo e resposta perdida não duplicam; ativação, tolerância (venceu há 3 dias = ainda aparece; há 4 = some), suspensão em **todas as portas** (lista, busca, página do local, traduções, fotos e marcador), reativação automática ao pagar, isenção invisível, interruptor de emergência e religar sem cortesia nova, auditoria lida só pelo admin e com CPF mascarado, Storage (envio pela equipe, leitura pública).
+
+Limites conhecidos confirmados na API real (não são defeitos novos): a imagem no bucket público continua abrindo pelo endereço direto (H32), e a equipe logada continua vendo o local suspenso (H33).
+
+### 15.3 Defeito achado e corrigido
+
+**A ativação comercial e o "Desligar (emergência)" não funcionavam no Supabase de verdade.** O Supabase carrega o `pg_safeupdate`, que recusa `UPDATE` sem `WHERE` vindo da API ("UPDATE requires a WHERE clause"). As duas funções atualizavam a única linha de `cobranca_config` sem `WHERE`. O Postgres local não tem esse módulo, por isso os testes antigos não pegaram. Corrigido na Etapa 1 (`where id`) e coberto pelos testes S1 e X22, com prova contrária.

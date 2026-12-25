@@ -1,0 +1,10 @@
+{
+  "name": "mapa-cajueiro-teste-telas",
+  "private": true,
+  "type": "module",
+  "description": "Testes das telas do painel contra o banco LOCAL (simulador da API). Não faz parte do site.",
+  "dependencies": {
+    "pg": "^8.13.0",
+    "playwright": "^1.50.0"
+  }
+}
