@@ -167,3 +167,16 @@ export async function acaoAsaas(acao, cobrancaId) {
   if (corpo.nao_confirmado) return { ok: false, incerto: true, erro: `Não confirmado: ${corpo.erro} Confira e tente de novo; nada é duplicado.` };
   return { ok: false, erro: corpo.erro || 'O pedido foi recusado.' };
 }
+
+// ---------- Avisos por WhatsApp (Etapa 4) ----------
+// Só aparecem onde VITE_AVISOS_HABILITADO = "sim". Nesta fase, os avisos são SIMULADOS:
+// o texto fica registrado e nada é enviado.
+export const AVISOS_HABILITADO = FINANCEIRO_HABILITADO && import.meta.env.VITE_AVISOS_HABILITADO === 'sim';
+export const TIPOS_AVISO = {
+  lembrete: 'Lembrete antes do vencimento', vencimento: 'No dia do vencimento', tolerancia: 'Durante a tolerância',
+  suspensao: 'Depois da suspensão', pagamento: 'Pagamento confirmado',
+};
+export const ESTADOS_AVISO = {
+  pendente: 'Na fila', simulada: 'Simulada (não enviada)', enviada: 'Enviada', falhou: 'Falhou',
+  cancelada: 'Cancelada', suprimida: 'Não enviada (limite ou desligado)',
+};

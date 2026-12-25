@@ -1,8 +1,8 @@
 {
-  "data": "2026-12-25T20:53:07.116Z",
+  "data": "2026-12-25T21:01:19.971Z",
   "ambiente": "Supabase local completo + Edge Functions reais + SIMULADOR do Asaas (não é o Sandbox)",
-  "passaram": 44,
-  "total": 44,
+  "passaram": 51,
+  "total": 51,
   "resultados": [
     {
       "passou": true,
@@ -217,6 +217,41 @@
     {
       "passou": true,
       "nome": "T4 resolver a pendência pela tela grava quem e o quê",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "T5 a autorização do WhatsApp é registrada pela tela, com o motivo",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "T6 a simulação mostra o aviso de pagamento de hoje, com o texto",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "N1 a rotina de avisos recusa quem não tem o token",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "N2 o admin liga os avisos em SIMULAÇÃO",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "N3 a rotina gera os avisos de hoje e só SIMULA (nada é enviado)",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "N4 rodar de novo não repete nenhum aviso",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "N5 canal oficial sem WHATSAPP_PERMITIR_ENVIO=sim: NADA sai e o motivo fica registrado",
       "detalhe": ""
     },
     {

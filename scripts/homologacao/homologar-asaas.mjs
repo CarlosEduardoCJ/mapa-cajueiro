@@ -255,7 +255,7 @@ try {
     const PORTA = 5197;
     const site = spawn('npx', ['vite', '--port', String(PORTA), '--strictPort'], { cwd: RAIZ, detached: true, stdio: 'ignore',
       env: { ...process.env, VITE_SUPABASE_URL: env.API_URL, VITE_SUPABASE_PUBLISHABLE_KEY: env.PUBLISHABLE_KEY || env.ANON_KEY,
-             VITE_FINANCEIRO_HABILITADO: 'sim', VITE_ASAAS_HABILITADO: 'sim' } });
+             VITE_FINANCEIRO_HABILITADO: 'sim', VITE_ASAAS_HABILITADO: 'sim', VITE_AVISOS_HABILITADO: 'sim' } });
     process.on('exit', () => { try { process.kill(-site.pid); } catch { /* já saiu */ } });
     for (let i = 0; i < 60; i++) { try { if ((await fetch(`http://localhost:${PORTA}`)).ok) break; } catch { /* subindo */ } await esperar(500); }
     const navegador = process.env.CHROME_CDP ? await chromium.connectOverCDP(process.env.CHROME_CDP) : await chromium.launch();
@@ -294,11 +294,45 @@ try {
       await p.getByRole('button', { name: 'Marcar como resolvida' }).click();
       await p.locator('.aviso-ok', { hasText: 'Pendência marcada como resolvida.' }).waitFor();
       ok(q(`select count(*) from public.pendencias_integracao where resolucao = 'teste: conferido no simulador'`) === '1', 'T4 resolver a pendência pela tela grava quem e o quê');
+      // Etapa 4: autorização do WhatsApp e simulação dos avisos, pela tela
+      await p.goto(`http://localhost:${PORTA}/admin/financeiro/responsaveis`);
+      await p.getByRole('button', { name: 'Registrar autorização' }).first().click();
+      await p.getByLabel('Como autorizou (obrigatório)').fill('teste: autorizou por escrito');
+      await p.getByRole('button', { name: 'Confirmar' }).click();
+      await p.locator('.aviso-ok', { hasText: 'Autorização registrada.' }).waitFor();
+      ok(q(`select aceita_whatsapp from public.contatos_financeiros where id = '${contato}'`) === 't', 'T5 a autorização do WhatsApp é registrada pela tela, com o motivo');
+      await p.goto(`http://localhost:${PORTA}/admin/financeiro/configuracoes`);
+      await p.getByText('Avisos por WhatsApp').waitFor();
+      await p.getByText('Pagamento confirmado').first().waitFor({ timeout: 10000 }).catch(() => {});
+      ok(await p.getByText('Pagamento confirmado').first().isVisible(), 'T6 a simulação mostra o aviso de pagamento de hoje, com o texto');
+      await p.screenshot({ path: path.join(SAIDA, 'capturas', 'hm-07-avisos.png'), fullPage: true });
       await ctx.close();
     } finally {
       await navegador.close().catch(() => {});
       try { process.kill(-site.pid); } catch { /* já saiu */ }
     }
+  }
+
+  // =================================================================== Etapa 4: rotina de avisos (simulação)
+  if (q(`select count(*) from pg_proc where proname = 'integ_gerar_notificacoes'`) === '1') {
+    const avisos = (token = ROTINA_TOKEN) => fetch(`${FUNCOES}/avisos-rotina`, { method: 'POST', headers: { 'x-rotina-token': token } });
+    ok((await avisos('x'.repeat(40))).status === 401, 'N1 a rotina de avisos recusa quem não tem o token');
+    const a1 = await entrar('a1', true);
+    let rr = await a1.c.rpc('fin_configurar_notificacoes', { p_ativa: true, p_canal: 'simulacao', p_limite_diario: 50, p_limite_mensal: 1000, p_motivo: 'homologação: simulação' });
+    ok(!rr.error, 'N2 o admin liga os avisos em SIMULAÇÃO', rr.error?.message);
+    let res = await (await avisos()).json();
+    ok(res.geradas >= 1 && res.simuladas >= 1 && res.enviadas === 0 && q(`select count(*) from public.notificacoes where estado = 'simulada'`) === String(res.simuladas),
+      'N3 a rotina gera os avisos de hoje e só SIMULA (nada é enviado)', JSON.stringify(res));
+    res = await (await avisos()).json();
+    ok(res.geradas === 0 && res.simuladas === 0, 'N4 rodar de novo não repete nenhum aviso', JSON.stringify(res));
+    // canal oficial sem a autorização: nada sai, fica registrado o motivo
+    rr = await a1.c.rpc('fin_configurar_notificacoes', { p_ativa: true, p_canal: 'whatsapp_cloud', p_limite_diario: 50, p_limite_mensal: 1000, p_motivo: 'homologação: trava do envio real' });
+    const assL1 = q(`select id from public.assinaturas where local_id = '${local(1)}' and cancelada_em is null and tipo = 'paga'`);
+    await f1.c.rpc('registrar_pagamento', { p_assinatura_id: assL1, p_valor_centavos: 5000, p_pago_em: new Date().toISOString(), p_forma: 'dinheiro', p_chave_idempotencia: crypto.randomUUID(), p_cobranca_id: null, p_motivo: null });
+    res = await (await avisos()).json();
+    ok(res.enviadas === 0 && res.falharam === 1 && res.erros.some((e) => /envio real bloqueado/.test(e)),
+      'N5 canal oficial sem WHATSAPP_PERMITIR_ENVIO=sim: NADA sai e o motivo fica registrado', JSON.stringify(res));
+    await a1.c.rpc('fin_configurar_notificacoes', { p_ativa: false, p_canal: 'simulacao', p_limite_diario: 50, p_limite_mensal: 1000, p_motivo: 'homologação: fim' });
   }
 
   // =================================================================== segredos
