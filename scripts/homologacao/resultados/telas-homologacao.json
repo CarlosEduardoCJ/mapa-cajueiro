@@ -1,0 +1,67 @@
+{
+  "data": "2026-12-25T20:36:50.395Z",
+  "passaram": 12,
+  "total": 12,
+  "resultados": [
+    {
+      "passou": true,
+      "nome": "B1 senha certa leva à tela \"Código de acesso\" (Auth real com TOTP)",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "B2 código errado não entra",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "B3 com o código certo, o admin entra no painel",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "B4 o Financeiro abre com o login de nível 2 (aal2) verdadeiro",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "B5 assinatura criada pela tela, com clique duplo: uma só",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "B6 pagamento pela tela: um só, origem manual, registrado pelo admin (auth.uid real)",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "B7 a situação vira \"Em dia\" (calculada pelo banco)",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "B8 resposta perdida com a API real: a tela diz \"Não confirmado\", nunca \"pronto\"",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "B9 tentar de novo grava o 2º pagamento uma vez só",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "B10 quem tem o código ativado é levado à tela do código depois da senha",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "B11 conta com o módulo mas sem código: a tela pede o código e não mostra dados",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "B12 editor sem o módulo financeiro não vê o menu Financeiro",
+      "detalhe": ""
+    }
+  ]
+}

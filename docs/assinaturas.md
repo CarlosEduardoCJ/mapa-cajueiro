@@ -1,10 +1,8 @@
 # Assinaturas dos estabelecimentos
 
-> **Situação (20/12/2026):** Etapa 1 (base no banco) no PR #29 e Etapa 2 (painel financeiro) no PR dependente, ambos em rascunho. **Nada aplicado na produção.**
+> **Situação (25/12/2026):** Etapa 1 (base no banco) no PR #29 e Etapa 2 (painel financeiro) no PR #30, ambos em rascunho. **Nada aplicado na produção** (conferido só por leitura em 25/12: a estrutura da produção é idêntica à base de testes, 716 itens, sem nenhuma tabela financeira).
 > A cobrança está **desligada** por padrão. Enquanto ela estiver desligada, o site se comporta exatamente como antes.
-> **Antes de qualquer publicação** é obrigatória uma validação num Supabase completo e isolado (seção 11). Ela ainda **não foi feita** (seção 14).
-
-Este documento explica o sistema de assinaturas para quem vai manter o projeto. O planejamento completo está no doc "Planejamento: assinaturas dos estabelecimentos".
+> **Homologação num Supabase completo e isolado: feita em 25/12/2026** (seção 15), com login de verdade (senha + código no celular), API, Storage e o Postgres do Supabase. Ela achou e corrigiu um defeito que o banco local não mostrava (seção 15.3).
 
 ---
 
@@ -87,6 +85,16 @@ São duas coisas diferentes:
 | `religar_cobranca(motivo)` | Só admin | Liga de novo, **sem dar cortesia nova**. Quem estava suspenso continua suspenso |
 
 O banco não aceita `ativa = true` sem `ativacao_comercial_em` preenchida.
+
+**Prévia e trava da ativação (25/12/2026, migração `20261225120000_assinaturas_transicao`):** a ativação não esconde ninguém por acidente.
+
+| Função | O que faz |
+|---|---|
+| `fin_previa_ativacao()` | Para cada publicado, o que acontece se a ativação for feita hoje: `isento`, `ganha_cortesia`, `continua_coberto` ou `sumiria` (com o motivo: "assinatura paga ainda sem o 1º pagamento", "cortesia já vencida" ou "assinatura vencida há mais de 3 dias"). Aparece no painel em Configurações |
+| `ativacao_comercial_inicial(motivo)` | Igual a antes, mas **recusa** se alguém sumiria, dizendo quantos e quais |
+| `ativacao_comercial_inicial(motivo, quantos_somem)` | Ativa mesmo assim, se o admin digitar o número de locais que somem, **igual ao da prévia**. Número diferente (a situação mudou) é recusado. O número confirmado vai para a auditoria |
+
+Para regularizar um caso antes: registrar o 1º pagamento, **cancelar** a assinatura paga (aí o local entra na cortesia de transição), isentar, ou tirar o local do ar pelo status editorial. *Padrão escolhido pelo Claude em 25/12; a confirmar com o Eduardo.*
 
 ## 6. Tabelas novas
 
@@ -264,7 +272,7 @@ Menu **Financeiro → Assinaturas e pagamentos** (`/admin/financeiro`). Só apar
 |---|---|---|
 | Regras do banco do painel | `supabase/tests/assinaturas_painel.test.sql` | 43 de 43 |
 | Concorrência (K5: a mesma cortesia duas vezes ao mesmo tempo) | `supabase/tests/assinaturas_concorrencia.sh` | 5 de 5 |
-| Telas num Chrome automático | `scripts/teste-telas/` | 41 de 41 (3 rodadas seguidas, de manhã e à tarde) |
+| Telas num Chrome automático | `scripts/teste-telas/` | 41 de 41 (3 rodadas seguidas, de manhã e à tarde); 42 de 42 em 25/12 (com a prévia da ativação) |
 | Prova contrária | 6 defeitos colocados na migração da Etapa 2 | 6 de 6 acusados |
 
 Os testes de tela rodam contra um **simulador da API** (`scripts/teste-telas/simulador-api.mjs`). Ele executa cada pedido no Postgres local com o papel e o "login" de quem chamou, então usa as permissões e o RLS reais do banco. Eles conferem: acesso, clique duplo, resposta perdida, erro do banco sem falso "pronto", confirmações digitadas, responsável com dois locais, simulação igual ao banco, e **ocultação e reativação vistas pelo visitante** (T30 a T38). Capturas em `scripts/teste-telas/capturas/`, para a revisão visual.
@@ -276,7 +284,44 @@ PGSHARE=<pasta share do Postgres> bash scripts/teste-telas/testar-telas.sh
 
 ### 14.2 Limitações e pendências
 
-- **Homologação num Supabase completo ainda não feita.** O simulador não é o PostgREST nem o login real (GoTrue/MFA) nem o Storage. A organização do Supabase não tem vaga grátis. O projeto escolhido para homologação ("karlloseduardo80@gmail.com's Project") continuava em "restaurando" em 22/12/2026, cerca de 3 dias depois, e não pôde ser lido. A rede do ambiente de desenvolvimento do Claude bloqueia os programas do Supabase.
-- **Decisão para a ativação comercial:** um local com **assinatura paga ainda sem o 1º pagamento** no dia da ativação **some do site na hora**, porque a ativação só dá cortesia a quem não tem assinatura (visto no teste T31). Se o piloto deixar uma assinatura assim, ela precisa ser paga ou virar cortesia antes da ativação. A simulação mostra esses casos antes.
+- **Homologação num Supabase completo: feita em 25/12/2026** (seção 15). O projeto de testes hospedado continuava "restaurando" em 25/12; a homologação foi feita com o Supabase CLI e o Docker, no próprio computador, sem custo e sem conta nova.
+- **Ativação comercial × assinatura paga sem 1º pagamento (T31): resolvido em 25/12/2026** com a prévia e a trava (seção 5). Antes, esse local sumia do site na hora da ativação sem aviso.
 - **Piloto financeiro:** com o interruptor desligado, o painel funciona normalmente (registrar pagamentos, cobranças, histórico) e nada some do site. É assim que o piloto com um estabelecimento roda, sem interruptor por local.
 - **Revisão visual da Ana Júlia:** pendente. As telas usam as cores, fontes, cartões e botões em pílula do painel.
+
+## 15. Homologação num Supabase completo e isolado (25/12/2026)
+
+### 15.1 Como montar (grátis, no próprio computador, sem conta nova)
+
+Precisa de Docker e Node 18+. Nada fala com a produção.
+
+```bash
+bash scripts/homologacao/montar-supabase-local.sh     # sobe Postgres 17, Auth (código no celular ligado, cadastro desligado), API, Storage e Edge Functions
+node scripts/homologacao/homologar.mjs                # zera o banco local, aplica as migrações, cria contas fictícias e roda os testes H
+cd scripts/homologacao && npm install && cd ../..      # uma vez (Chrome automático)
+node scripts/homologacao/telas-homologacao.mjs        # telas com login de verdade (senha + código de 6 números)
+```
+
+- A pasta de trabalho fica fora do projeto (`~/mapa-cajueiro-homologacao`). As chaves que aparecem lá são as chaves **fixas de desenvolvimento local** do Supabase CLI (iguais em qualquer computador), não as da produção.
+- As imagens do Supabase vêm do Docker Hub (`SUPABASE_INTERNAL_IMAGE_REGISTRY=docker.io`), porque algumas redes bloqueiam o registro padrão.
+- Os scripts recusam qualquer endereço que não seja deste computador e conferem que o banco é um Supabase local completo antes de zerá-lo.
+- Para desligar: `~/mapa-cajueiro-homologacao/cli/node_modules/.bin/supabase stop --workdir ~/mapa-cajueiro-homologacao`.
+- A "passagem do tempo" (vencer há 3, 4 ou 10 dias) é simulada mudando datas **só no banco de teste**, como os testes locais já faziam.
+
+### 15.2 Resultado (25/12/2026)
+
+| O quê | Resultado |
+|---|---|
+| Testes H pela API real (`homologar.mjs`) | **63 de 63** |
+| Telas com login de verdade (`telas-homologacao.mjs`) | **12 de 12** |
+| Banco local (`testar-banco-local.sh`) | 137 + 43 + 22 (transição) + 5 de concorrência, reversão passo a passo |
+| Telas com o simulador (`teste-telas/`) | 42 de 42 |
+| Avisos do Supabase (`supabase db advisors`) | só avisos de desempenho antigos ("várias políticas de leitura" nas tabelas de conteúdo); **nenhum aviso de segurança** e nenhum nas tabelas financeiras. Lista em `scripts/homologacao/resultados/avisos-supabase.txt` |
+
+O que foi conferido de verdade: cadastro público desligado; senha sem código = nível 1 (aal1) e o banco recusa o financeiro; código TOTP verdadeiro = nível 2 (aal2); conta com o módulo mas sem código cadastrado é recusada; token adulterado (aal2 falso) é recusado pela API; o visitante não lê nenhuma tabela financeira nem executa nenhuma função financeira; `locais` não tem coluna financeira; com a cobrança desligada o visitante vê **exatamente** o mesmo de antes (125 linhas, pela API); clique duplo e resposta perdida não duplicam; ativação, tolerância (venceu há 3 dias = ainda aparece; há 4 = some), suspensão em **todas as portas** (lista, busca, página do local, traduções, fotos e marcador), reativação automática ao pagar, isenção invisível, interruptor de emergência e religar sem cortesia nova, auditoria lida só pelo admin e com CPF mascarado, Storage (envio pela equipe, leitura pública).
+
+Limites conhecidos confirmados na API real (não são defeitos novos): a imagem no bucket público continua abrindo pelo endereço direto (H32), e a equipe logada continua vendo o local suspenso (H33).
+
+### 15.3 Defeito achado e corrigido
+
+**A ativação comercial e o "Desligar (emergência)" não funcionavam no Supabase de verdade.** O Supabase carrega o `pg_safeupdate`, que recusa `UPDATE` sem `WHERE` vindo da API ("UPDATE requires a WHERE clause"). As duas funções atualizavam a única linha de `cobranca_config` sem `WHERE`. O Postgres local não tem esse módulo, por isso os testes antigos não pegaram. Corrigido na Etapa 1 (`where id`) e coberto pelos testes S1 e X22, com prova contrária.

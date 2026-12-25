@@ -13,3 +13,6 @@ dist
 
 # Capturas geradas pelos testes de tela (scripts/teste-telas)
 scripts/teste-telas/capturas/
+
+# Capturas e dependências da homologação local (scripts/homologacao)
+scripts/homologacao/resultados/capturas/

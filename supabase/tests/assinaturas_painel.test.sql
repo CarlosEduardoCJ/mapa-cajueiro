@@ -100,7 +100,10 @@ reset role; select teste.sair();
 
 -- A regra da simulação é a MESMA do site: liga a cobrança e compara
 select teste.login('a1', 'aal2'); set role authenticated;
-select public.ativacao_comercial_inicial('teste: ativar para comparar');
+-- locais 4 (paga sem pagamento) e 7 (suspensa) somem na ativação: desde 25/12 é
+-- preciso confirmar o número da prévia (migração 20261225120000_assinaturas_transicao)
+select public.ativacao_comercial_inicial('teste: ativar para comparar',
+  (select count(*)::int from public.fin_previa_ativacao() where na_ativacao = 'sumiria'));
 reset role; select teste.sair();
 set role anon;
 select teste.guardar('visiveis_site', (select string_agg(id::text, ',' order by id) from public.locais));

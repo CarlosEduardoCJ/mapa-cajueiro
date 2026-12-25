@@ -91,6 +91,7 @@ export default function ConfigFinanceiro() {
   const [planos, setPlanos] = useState(null);
   const [dataSim, setDataSim] = useState(hojeFortaleza());
   const [simulacao, setSimulacao] = useState(null);
+  const [previa, setPrevia] = useState(null);
   const [erro, setErro] = useState(null);
   const [aviso, setAviso] = useState(null);
   const [dialogo, setDialogo] = useState(null);
@@ -109,6 +110,14 @@ export default function ConfigFinanceiro() {
     setSimulacao(null);
     ler('fin_situacao_locais', { p_data: dataSim }).then((r) => (r.ok ? setSimulacao(r.dados) : setErro(r.erro)));
   }, [dataSim, aviso]);
+
+  // Prévia da ativação comercial (só antes dela): quem ganha cortesia e quem sumiria
+  useEffect(() => {
+    if (!config || config.ativacao_comercial_em) return;
+    ler('fin_previa_ativacao', {}).then((r) => (r.ok ? setPrevia(r.dados) : setErro(r.erro)));
+  }, [config, aviso]);
+  const sumiriam = (previa || []).filter((l) => l.na_ativacao === 'sumiria');
+  const ganhamCortesia = (previa || []).filter((l) => l.na_ativacao === 'ganha_cortesia').length;
 
   function concluir(t) { setDialogo(null); setAviso(t); carregar(); }
   const ocultos = (simulacao || []).filter((l) => l.ficaria_oculto);
@@ -180,6 +189,40 @@ export default function ConfigFinanceiro() {
           </>
         )}
       </section>
+
+      {config && !config.ativacao_comercial_em ? (
+        <section className="cartao fin-coluna">
+          <h2>Prévia da ativação comercial</h2>
+          <p className="fin-nota" style={{ margin: 0 }}>
+            O que aconteceria se a ativação comercial fosse feita <strong>hoje</strong>. A ativação não esconde ninguém por acidente:
+            se algum local sumiria, ela só acontece com o número confirmado.
+          </p>
+          {!previa ? <Carregando /> : sumiriam.length === 0 ? (
+            <div className="aviso aviso-ok">Ninguém sumiria hoje. {ganhamCortesia} {ganhamCortesia === 1 ? 'local ganharia' : 'locais ganhariam'} a cortesia de transição.</div>
+          ) : (
+            <>
+              <div className="aviso aviso-erro">
+                <strong>{sumiriam.length}</strong> {sumiriam.length === 1 ? 'local sumiria do site' : 'locais sumiriam do site'} na ativação.
+                Regularize antes: registre o pagamento, cancele a assinatura paga (aí ele ganha a cortesia de transição) ou isente.
+              </div>
+              <TabelaRolavel>
+                <table className="fin-tabela">
+                  <thead><tr><th>Estabelecimento</th><th>Por quê</th><th>Vencimento</th></tr></thead>
+                  <tbody>
+                    {sumiriam.map((l) => (
+                      <tr key={l.local_id}>
+                        <td><Link to={`/admin/financeiro/local/${l.local_id}`}><strong>{l.local_nome}</strong></Link></td>
+                        <td>{l.motivo}</td>
+                        <td>{l.vence_em ? dataBR(l.vence_em) : '—'}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </TabelaRolavel>
+            </>
+          )}
+        </section>
+      ) : null}
 
       <section className="cartao fin-coluna">
         <div className="fin-linha-titulo">

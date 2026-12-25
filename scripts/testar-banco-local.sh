@@ -121,13 +121,13 @@ montar_base() {
 }
 
 aplicar_nova() {
-  local primeira=1
+  # tira um retrato da estrutura ANTES de cada migração nova (para conferir que
+  # cada reversão volta exatamente ao passo anterior)
+  local i=0
   for m in "$RAIZ"/supabase/migrations/*assinaturas*.sql; do
+    "${PSQL[@]}" -At -f "$RAIZ/supabase/tests/local/03_retrato_estrutura.sql" > "$SAIDA/estrutura_antes_$i.txt"
     "${PSQL[@]}" -1 -f "$m"
-    if [ "$primeira" = 1 ]; then   # retrato da estrutura só com a Etapa 1 (para conferir a reversão da Etapa 2)
-      "${PSQL[@]}" -At -f "$RAIZ/supabase/tests/local/03_retrato_estrutura.sql" > "$SAIDA/estrutura_etapa1.txt"
-      primeira=0
-    fi
+    i=$((i + 1))
   done
 }
 
@@ -161,17 +161,17 @@ for t in "$RAIZ"/supabase/tests/*.test.sql; do "${PSQL[@]}" -f "$t"; done
 echo "5) Testes de concorrência (duas sessões ao mesmo tempo)"
 bash "$RAIZ/supabase/tests/assinaturas_concorrencia.sh"
 
-echo "6) Reversão: desfaz a migração e confere que volta ao estado de antes"
-# do mais novo para o mais antigo (a Etapa 2 sai antes da Etapa 1)
-REVERTERS=$(ls "$RAIZ"/supabase/reverter/*assinaturas*.sql | sort -r)
-"${PSQL[@]}" -1 -f "$(head -1 <<< "$REVERTERS")"
-"${PSQL[@]}" -At -f "$RAIZ/supabase/tests/local/03_retrato_estrutura.sql" > "$SAIDA/estrutura_so_etapa1.txt"
-if [ "$(wc -l <<< "$REVERTERS")" -gt 1 ]; then
-  diff -u "$SAIDA/estrutura_etapa1.txt" "$SAIDA/estrutura_so_etapa1.txt" \
-    && echo "   OK: reverter só a etapa mais nova volta exatamente à etapa anterior." \
-    || { echo "   FALHOU: a reversão da etapa mais nova não voltou à anterior." >&2; exit 1; }
-fi
-for r in $(tail -n +2 <<< "$REVERTERS"); do "${PSQL[@]}" -1 -f "$r"; done
+echo "6) Reversão: desfaz uma migração por vez, da mais nova à mais antiga"
+# cada reverter tem que voltar EXATAMENTE à estrutura de antes da sua migração
+i=$(ls "$RAIZ"/supabase/reverter/*assinaturas*.sql | wc -l)
+for r in $(ls "$RAIZ"/supabase/reverter/*assinaturas*.sql | sort -r); do
+  i=$((i - 1))
+  "${PSQL[@]}" -1 -f "$r"
+  "${PSQL[@]}" -At -f "$RAIZ/supabase/tests/local/03_retrato_estrutura.sql" > "$SAIDA/estrutura_revertida_$i.txt"
+  diff -u "$SAIDA/estrutura_antes_$i.txt" "$SAIDA/estrutura_revertida_$i.txt" > /dev/null \
+    && echo "   OK: $(basename "$r") volta exatamente ao passo anterior." \
+    || { diff -u "$SAIDA/estrutura_antes_$i.txt" "$SAIDA/estrutura_revertida_$i.txt" | head -20; echo "   FALHOU: $(basename "$r") não voltou ao passo anterior." >&2; exit 1; }
+done
 "${PSQL[@]}" -At -f "$RAIZ/supabase/tests/local/02_retrato_publico.sql" > "$SAIDA/retrato_revertido.txt"
 "${PSQL[@]}" -At -f "$RAIZ/supabase/tests/local/03_retrato_estrutura.sql" > "$SAIDA/estrutura_revertida.txt"
 montar_base

@@ -66,9 +66,12 @@ async function captura(pagina, nome) {
   await pagina.screenshot({ path: `${CAPTURAS}${nome}.png`, fullPage: true });
 }
 
-// Usa o Chrome instalado no computador, se houver (ou o do Playwright: npx playwright install chromium)
+// Usa o Chrome instalado no computador, se houver (ou o do Playwright: npx playwright install chromium).
+// CHROME_CDP=http://127.0.0.1:9222 usa um Chrome já aberto (por exemplo, num contêiner Docker).
 const chrome = process.env.CHROME || ['/usr/bin/google-chrome', '/usr/bin/chromium'].find((c) => fs.existsSync(c));
-const navegador = await chromium.launch(chrome ? { executablePath: chrome } : {});
+const navegador = process.env.CHROME_CDP
+  ? await chromium.connectOverCDP(process.env.CHROME_CDP)
+  : await chromium.launch(chrome ? { executablePath: chrome } : {});
 try {
   await q(`insert into public.permissoes_editor (perfil_id, modulo) values ($1, 'financeiro') on conflict do nothing`, [uid('f1')]);
 
@@ -261,6 +264,13 @@ try {
   ok(!(await pagina.getByRole('button', { name: /Religar/ }).count()), 'T26 sem ativação comercial, não há botão de religar (a ativação não fica no painel)');
   const sim = await q(`select count(*)::int n from public.locais l where l.status = 'publicado' and not public.local_coberto_em(l.id, public.data_cobranca(now()))`);
   ok(await pagina.getByText(new RegExp(`${sim[0].n} locais publicados ficariam ocultos`)).isVisible(), 'T27 a simulação mostra o mesmo número que o banco calcula', `banco: ${sim[0].n}`);
+  // prévia da ativação (25/12): o mesmo número de "sumiria" que o banco calcula
+  await pagina.getByText('Prévia da ativação comercial').waitFor();
+  const somemBanco = await q(`select count(*)::int n from public.locais l join public.assinaturas a on a.local_id = l.id and a.cancelada_em is null
+                               where l.status = 'publicado' and not exists (select 1 from public.isencoes_cobranca i where i.local_id = l.id)
+                                 and not public.local_coberto_em(l.id, public.data_cobranca(now()))`);
+  const textoPrevia = somemBanco[0].n === 0 ? /Ninguém sumiria hoje/ : new RegExp(`${somemBanco[0].n}\\s*(local sumiria|locais sumiriam) do site`);
+  ok(await pagina.getByText(textoPrevia).first().isVisible(), 'T27b a prévia da ativação mostra quantos sumiriam, igual ao banco', `banco: ${somemBanco[0].n}`);
   await captura(pagina, '11-configuracoes');
   await pagina.goto(`${SITE}/admin/financeiro`);
   await pagina.getByText('Recebido no período').waitFor();
@@ -297,7 +307,9 @@ try {
     const visitante = async (tabela) => (await (await fetch(`${API}/rest/v1/${tabela}?select=${tabela === 'locais' ? 'id' : 'local_id'}`)).json()).map((x) => x.id || x.local_id);
 
     ok((await visitante('locais')).length === 18, 'T30 cobrança desligada: o visitante vê os 18 publicados');
-    await rpc('ativacao_comercial_inicial', { p_motivo: 'teste: ativar na homologação local' });
+    // desde 25/12 a ativação pede o número de locais que somem (o mesmo da prévia)
+    const somem = (await rpc('fin_previa_ativacao', {})).filter((l) => l.na_ativacao === 'sumiria').length;
+    await rpc('ativacao_comercial_inicial', { p_motivo: 'teste: ativar na homologação local', p_quantos_somem: somem });
     const situacao = await rpc('fin_situacao_locais', {});
     const esperado = situacao.filter((l) => l.visivel).map((l) => l.local_id).sort();
     const visto = (await visitante('locais')).sort();
