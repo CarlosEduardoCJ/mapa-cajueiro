@@ -782,7 +782,8 @@ begin
      and not exists (select 1 from public.assinaturas a where a.local_id = l.id and a.cancelada_em is null);
   get diagnostics v_qtd = row_count;
 
-  update public.cobranca_config set ativa = true, ativacao_comercial_em = now();
+  -- "where id": o Supabase de verdade recusa UPDATE sem WHERE vindo da API (pg_safeupdate)
+  update public.cobranca_config set ativa = true, ativacao_comercial_em = now() where id;
   return v_qtd;
 end $$;
 
@@ -794,7 +795,7 @@ begin
   perform public.exigir_financeiro('desligar_cobranca', p_motivo);
   if not public.eh_admin() then raise exception 'Só o admin liga ou desliga a cobrança.' using errcode = '42501'; end if;
   if coalesce(btrim(p_motivo), '') = '' then raise exception 'Informe o motivo.'; end if;
-  update public.cobranca_config set ativa = false;
+  update public.cobranca_config set ativa = false where id;   -- "where id": ver pg_safeupdate acima
 end $$;
 
 -- Religa depois de uma emergência (só admin). NÃO dá cortesia nova.
