@@ -651,6 +651,18 @@ select teste.ok((select count(*) from public.assinaturas) > 16 and (select count
                 'H2 desligar não apaga nenhum dado financeiro');
 
 -- =====================================================================
+-- S. Achado da homologação num Supabase completo (25/12/2026)
+-- =====================================================================
+-- O Supabase de verdade carrega o pg_safeupdate para as chamadas da API: um
+-- UPDATE ou DELETE sem WHERE é recusado ("UPDATE requires a WHERE clause").
+-- O Postgres local não tem esse módulo, então este teste confere o código.
+select teste.ok(not exists (
+  select 1 from pg_proc p
+  cross join lateral regexp_matches(p.prosrc, '((?:update|delete\s+from)\s+public\.[a-z_]+[^;]*;)', 'gi') m
+  where p.pronamespace = 'public'::regnamespace and m[1] !~* '\mwhere\M'),
+  'S1 nenhuma função faz UPDATE ou DELETE sem WHERE (o Supabase de verdade recusaria a ativação e o desligar)');
+
+-- =====================================================================
 -- Relatório
 -- =====================================================================
 select case when passou then 'ok     ' else 'FALHOU ' end || nome
