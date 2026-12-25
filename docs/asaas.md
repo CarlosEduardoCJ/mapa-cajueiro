@@ -71,6 +71,8 @@ node scripts/homologacao/homologar.mjs           # banco zerado com todas as mig
 node scripts/homologacao/homologar-asaas.mjs     # Edge Functions + simulador + painel
 ```
 
+Cada bateria mexe no banco local. Para rodar `telas-homologacao.mjs`, rode `homologar.mjs` antes de novo (ele zera o banco).
+
 ## 6. O que falta e depende do responsável
 
 1. **Conta no Asaas Sandbox** (https://sandbox.asaas.com): é uma conta nova, em nome do responsável. Depois, gerar a **chave de API do Sandbox** e cadastrar o **webhook** apontando para a função `asaas-webhook` do projeto de **testes**, com um token forte.
