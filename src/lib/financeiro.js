@@ -138,3 +138,32 @@ export async function ler(funcao, parametros = {}) {
   const r = await chamar(funcao, parametros, 'carregar os dados');
   return r;
 }
+
+// ---------- Asaas (Etapa 3) ----------
+// Os botões do Asaas só aparecem onde VITE_ASAAS_HABILITADO = "sim" (homologação).
+// A chave do Asaas NUNCA fica no site: a tela pede à Edge Function "asaas-acoes",
+// que confere o login (financeiro + código do celular) e fala com o Asaas.
+export const ASAAS_HABILITADO = FINANCEIRO_HABILITADO && import.meta.env.VITE_ASAAS_HABILITADO === 'sim';
+
+export const SITUACOES_ASAAS = {
+  PENDING: 'Aguardando pagamento', OVERDUE: 'Vencida no Asaas', CONFIRMED: 'Pago (compensando)', RECEIVED: 'Pago',
+  RECEIVED_IN_CASH: 'Recebido em dinheiro', REFUNDED: 'Estornado', REFUND_REQUESTED: 'Estorno pedido',
+  REFUND_IN_PROGRESS: 'Estorno em andamento', CHARGEBACK_REQUESTED: 'Contestado', CHARGEBACK_DISPUTE: 'Contestação em disputa',
+  AWAITING_CHARGEBACK_REVERSAL: 'Contestação ganha (aguardando)',
+};
+
+// Devolve { ok, dados, erro, incerto } como chamar(): "incerto" quando a resposta não chegou
+export async function acaoAsaas(acao, cobrancaId) {
+  let r;
+  try {
+    r = await supabase.functions.invoke('asaas-acoes', { body: { acao, cobranca_id: cobrancaId } });
+  } catch (e) {
+    return { ok: false, incerto: true, erro: textoIncerto('falar com o Asaas') };
+  }
+  if (!r.error) return { ok: true, dados: r.data };
+  let corpo = null;
+  try { corpo = await r.error.context?.json?.(); } catch { /* sem corpo */ }
+  if (!corpo) return { ok: false, incerto: true, erro: textoIncerto('falar com o Asaas') };
+  if (corpo.nao_confirmado) return { ok: false, incerto: true, erro: `Não confirmado: ${corpo.erro} Confira e tente de novo; nada é duplicado.` };
+  return { ok: false, erro: corpo.erro || 'O pedido foi recusado.' };
+}

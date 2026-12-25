@@ -1,0 +1,228 @@
+{
+  "data": "2026-12-25T20:53:07.116Z",
+  "ambiente": "Supabase local completo + Edge Functions reais + SIMULADOR do Asaas (não é o Sandbox)",
+  "passaram": 44,
+  "total": 44,
+  "resultados": [
+    {
+      "passou": true,
+      "nome": "G1 sem ambiente configurado, vale o Sandbox (sem dinheiro real)",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "G2 produção sem a autorização ASAAS_PERMITIR_PRODUCAO=sim é recusada",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "G3 Sandbox com chave de produção é recusado",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "G4 produção com chave de Sandbox é recusada",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "G5 o \"simulador\" não aceita o endereço do Asaas de verdade",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "G6 sem chave, nada é enviado",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "G7 comparação do token sem vazar pelo tempo",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "W1 webhook só aceita POST",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "W2 aviso sem o token é recusado",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "W3 aviso com token errado é recusado",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "W4 aviso grande demais é recusado",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "W5 aviso que não é JSON é recusado",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "W6 nenhum aviso recusado foi guardado",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "A1 sem login, a função do painel recusa",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "A2 com o módulo mas sem o código (aal1): recusa",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "A3 editor sem o financeiro: recusa",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "A4 as recusas não mandaram nada ao Asaas",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "A5 financeiro com código envia a cobrança: o Asaas recebe valor, vencimento e a referência certa; volta o link oficial",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "A6 o responsável vira cliente no Asaas uma vez, com os avisos do Asaas desligados (os avisos são da Etapa 4)",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "A7 o Pix copia e cola fica guardado na cobrança",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "A8 enviar de novo não cria outra cobrança no Asaas",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "A9 dois envios ao mesmo tempo (clique duplo): uma cobrança só no Asaas",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "P0 (preparação) o Local 01 está suspenso para o visitante",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "P1 aviso \"pago\" com token certo, mas o Asaas diz que NÃO foi pago: nada é liberado",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "P2 pagamento confirmado pela API: registrado",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "P3 o Local 01 volta para o visitante sozinho (lista, mapa, fotos, traduções)",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "P4 o mesmo aviso reenviado é reconhecido como repetido",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "P5 CONFIRMED depois de RECEIVED (outro aviso): conta uma vez só",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "P6 estorno no Asaas: o pagamento é estornado e o local volta a ficar suspenso",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "V1 pago com valor diferente: NÃO libera e abre pendência para uma pessoa",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "F1 API do Asaas fora do ar ao conferir: o aviso fica \"erro\" (guardado para tentar de novo)",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "F2 Asaas demorou mais que o limite: a tentativa conta e a espera cresce",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "F3 a rotina reprocessa o aviso e o pagamento entra uma vez",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "F4 um pagamento só, mesmo com falha, demora e conciliação",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "R1 a rotina recusa quem não tem o token",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "R2 aviso perdido: a conciliação diária acha o pagamento na API e reativa o local",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "R3 a rotina gera a cobrança do próximo ciclo e manda ao Asaas",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "R4 rodar a rotina de novo não gera o mesmo ciclo duas vezes",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "R5 assinatura cancelada: a cobrança que esperava pagamento é apagada no Asaas",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "T1 pela tela (login com código), \"Enviar ao Asaas\" com clique duplo cria UMA cobrança e mostra o link",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "T2 a lista de cobranças mostra o link oficial de pagamento",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "T3 o resumo mostra as pendências da integração (ex.: valor diferente)",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "T4 resolver a pendência pela tela grava quem e o quê",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "S1 nenhuma chave do Asaas no Git (só as fictícias dos testes)",
+      "detalhe": ""
+    }
+  ]
+}

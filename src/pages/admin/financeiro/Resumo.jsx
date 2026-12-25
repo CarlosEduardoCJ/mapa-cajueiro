@@ -1,9 +1,46 @@
 // Resumo financeiro: o que entrou, o que falta receber, como estão as assinaturas e o que vence logo.
 // Todos os números vêm do banco (fin_resumo e fin_situacao_locais).
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { SITUACOES, dataBR, hojeFortaleza, ler, reais } from '../../../lib/financeiro.js';
-import { Carregando, Etiqueta, TabelaRolavel } from './comum.jsx';
+import { ASAAS_HABILITADO, SITUACOES, dataBR, dataHoraBR, hojeFortaleza, ler, reais } from '../../../lib/financeiro.js';
+import { Carregando, Dialogo, ErroEnvio, Etiqueta, TabelaRolavel, useEnvio } from './comum.jsx';
+
+const TIPOS_PENDENCIA = {
+  cobranca_desconhecida: 'Cobrança do Asaas que não é do Mapa Cajueiro',
+  referencia_diferente: 'Referência da cobrança não confere',
+  cliente_diferente: 'Quem pagou não é o responsável cadastrado',
+  valor_diferente: 'Valor pago diferente do cobrado',
+  pagamento_recusado: 'Pagamento confirmado que não pôde entrar',
+  estorno_parcial: 'Estorno parcial no Asaas',
+  chargeback: 'Contestação (chargeback)',
+  divergencia_conciliacao: 'Diferença na conferência diária',
+  evento_sem_solucao: 'Aviso do Asaas que falhou várias vezes',
+  cobranca_apagada_paga: 'Cobrança apagada que consta como paga',
+};
+
+// Marca uma pendência da integração como resolvida (o que foi feito fica na auditoria)
+function DialogoResolver({ pendencia, aoFechar, aoConcluir }) {
+  const envio = useEnvio();
+  const [resolucao, setResolucao] = useState('');
+  async function enviar(e) {
+    e.preventDefault();
+    const r = await envio.enviar('fin_resolver_pendencia', { p_id: pendencia.id, p_resolucao: resolucao.trim() }, 'resolver a pendência');
+    if (r.ok) aoConcluir('Pendência marcada como resolvida.');
+  }
+  return (
+    <Dialogo titulo="Resolver pendência" aoFechar={aoFechar} bloqueado={envio.enviando}>
+      <form onSubmit={enviar} className="fin-coluna">
+        <p className="fin-nota" style={{ margin: 0 }}>{pendencia.detalhe}</p>
+        <label className="campo">O que foi feito (obrigatório)<input value={resolucao} onChange={(e) => setResolucao(e.target.value)} /></label>
+        <ErroEnvio erro={envio.erro} />
+        <div className="fin-botoes">
+          <button type="submit" className="btn btn-azul" disabled={envio.enviando || !resolucao.trim()}>{envio.enviando ? 'Enviando…' : 'Marcar como resolvida'}</button>
+          <button type="button" className="btn btn-contorno" onClick={aoFechar} disabled={envio.enviando}>Cancelar</button>
+        </div>
+      </form>
+    </Dialogo>
+  );
+}
 
 // Períodos prontos (só preenchem as datas; a soma é feita no banco)
 function periodo(tipo) {
@@ -44,6 +81,16 @@ export default function Resumo() {
     ler('fin_situacao_locais').then((r) => (r.ok ? setLocais(r.dados) : setErro(r.erro)));
   }, []);
 
+  // Pendências da integração com o Asaas (o que a automação não resolve sozinha)
+  const [pendencias, setPendencias] = useState(null);
+  const [resolvendo, setResolvendo] = useState(null);
+  const [aviso, setAviso] = useState(null);
+  const carregarPendencias = useCallback(() => {
+    if (!ASAAS_HABILITADO) return;
+    ler('fin_pendencias_integracao').then((r) => (r.ok ? setPendencias(r.dados) : setErro(r.erro)));
+  }, []);
+  useEffect(() => { carregarPendencias(); }, [carregarPendencias]);
+
   const publicados = useMemo(() => (locais || []).filter((l) => l.local_status === 'publicado'), [locais]);
   const contagem = useMemo(() => {
     const c = {};
@@ -68,6 +115,7 @@ export default function Resumo() {
   return (
     <div className="fin-coluna">
       {erro ? <div className="aviso aviso-erro">{erro}</div> : null}
+      {aviso ? <div className="aviso aviso-ok" role="status">{aviso}</div> : null}
 
       {resumo && !resumo.cobranca_ativa ? (
         <div className="aviso aviso-info">
@@ -176,6 +224,30 @@ export default function Resumo() {
           </ul>
         </section>
       ) : null}
+
+      {ASAAS_HABILITADO && pendencias?.length ? (
+        <section className="cartao fin-coluna">
+          <h2>Pendências da integração com o Asaas</h2>
+          <p className="fin-nota" style={{ margin: 0 }}>A automação não liberou nada nestes casos. Confira no Asaas e diga o que foi feito.</p>
+          <TabelaRolavel>
+            <table className="fin-tabela">
+              <thead><tr><th>Quando</th><th>O quê</th><th>Estabelecimento</th><th /></tr></thead>
+              <tbody>
+                {pendencias.map((p) => (
+                  <tr key={p.id}>
+                    <td>{dataHoraBR(p.criada_em)}</td>
+                    <td><strong>{TIPOS_PENDENCIA[p.tipo] || p.tipo}</strong><div className="fin-nota" style={{ margin: 0 }}>{p.detalhe}</div></td>
+                    <td>{p.local_nome || '—'}</td>
+                    <td><button className="btn btn-contorno admin-btn-pequeno" onClick={() => { setAviso(null); setResolvendo(p); }}>Resolver</button></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </TabelaRolavel>
+        </section>
+      ) : null}
+      {resolvendo ? <DialogoResolver pendencia={resolvendo} aoFechar={() => setResolvendo(null)}
+        aoConcluir={(t) => { setResolvendo(null); setAviso(t); carregarPendencias(); }} /> : null}
     </div>
   );
 }

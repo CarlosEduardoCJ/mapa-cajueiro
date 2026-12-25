@@ -16,6 +16,7 @@
 #   K3 a mesma chave em DUAS assinaturas diferentes → uma entra, a outra dá erro
 #   K4 dois estornos do mesmo pagamento → o vencimento volta uma vez só
 #   K5 a mesma cortesia do painel (mesma chave) chegando 2 vezes → vale uma vez
+#   K6 Asaas: PAYMENT_CONFIRMED e PAYMENT_RECEIVED da mesma cobrança ao mesmo tempo → 1 pagamento
 # =====================================================================
 set -uo pipefail
 [ "${BANCO:-}" = "mapa_teste" ] || { echo "Recusado: só roda no banco mapa_teste." >&2; exit 2; }
@@ -124,6 +125,50 @@ if [ "$(sql "select count(*) from pg_proc where proname = 'fin_conceder_cortesia
   if [ "$r" = "1|true" ] && [ "$(cat "$TMP/k5.b.saida")" = "0" ] && esperou k5; then
     ok "K5 a mesma cortesia pedida duas vezes ao mesmo tempo: uma assinatura, 10 dias (não 20)"
   else nao "K5 a mesma cortesia duas vezes ao mesmo tempo" "resultado=$r saidaB=$(cat "$TMP/k5.b.saida") $(tr '\n' ' ' < "$TMP/k5.b")"; fi
+fi
+
+# ---------- K6: dois avisos do Asaas da MESMA cobrança ao mesmo tempo (servidor) ----------
+if [ "$(sql "select count(*) from pg_proc where proname = 'integ_aplicar_pagamento'")" = "1" ]; then
+  L6="00000000-0000-0000-0001-000000000006"
+  # (psql não mistura comandos com barra e SQL no -c: por isso a entrada vai por <<SQL)
+  CT6="$("${PSQL[@]}" <<SQL | tail -1
+$LOGIN
+select public.salvar_contato_financeiro(null, 'Responsável K6', '00000000191', null, null);
+SQL
+)"
+  "${PSQL[@]}" >/dev/null <<SQL
+$LOGIN
+select public.criar_assinatura('$L6', null, 5000, 1, date '$HOJE', '$CT6');
+SQL
+  A6="$(ass 6)"
+  C6="$("${PSQL[@]}" <<SQL | tail -1
+$LOGIN
+select public.criar_cobranca('$A6', date '$HOJE');
+SQL
+)"
+  "${PSQL[@]}" >/dev/null -c "set role service_role; select public.integ_vincular_cliente('$CT6', 'cus_k6');
+    select public.integ_vincular_cobranca('$C6', 'pay_k6', null, null, null, 'PENDING');"
+  PAG() { echo "{\"id\":\"pay_k6\",\"status\":\"$1\",\"value\":50,\"customer\":\"cus_k6\",\"externalReference\":\"$C6\",\"billingType\":\"BOLETO\"}"; }
+  SERV="\\o /dev/null
+set role service_role;
+\\o"
+  "${PSQL[@]}" > "$TMP/k6.a" 2>&1 <<SQL &
+$SERV
+begin;
+select public.integ_aplicar_pagamento(null, 'PAYMENT_CONFIRMED', '$(PAG CONFIRMED)');
+select pg_sleep(2);
+commit;
+SQL
+  sleep 0.5
+  "${PSQL[@]}" > "$TMP/k6.b" 2>&1 <<SQL
+$SERV
+select public.integ_aplicar_pagamento(null, 'PAYMENT_RECEIVED', '$(PAG RECEIVED)');
+SQL
+  wait
+  r="$(sql "select count(*) || '|' || coalesce(min(vence_em_depois)::text, '') from public.pagamentos where assinatura_id = '$A6'")"
+  if [ "$r" = "1|$(sql "select public.somar_meses('$HOJE', 1, extract(day from date '$HOJE')::int)")" ] && grep -q "ja_registrado" "$TMP/k6.b"; then
+    ok "K6 Asaas: CONFIRMED e RECEIVED da mesma cobrança ao mesmo tempo contam UMA vez (o 2º espera e vê que já entrou)"
+  else nao "K6 Asaas: dois avisos ao mesmo tempo" "resultado=$r $(tr '\n' ' ' < "$TMP/k6.a") $(tr '\n' ' ' < "$TMP/k6.b")"; fi
 fi
 
 echo

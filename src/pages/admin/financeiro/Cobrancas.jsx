@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { supabase } from '../../../lib/supabase.js';
-import { SITUACOES_COBRANCA, dataBR, dataHoraBR, ler, reais } from '../../../lib/financeiro.js';
+import { ASAAS_HABILITADO, SITUACOES_ASAAS, SITUACOES_COBRANCA, acaoAsaas, dataBR, dataHoraBR, ler, reais } from '../../../lib/financeiro.js';
 import { Carregando, Etiqueta, TabelaRolavel } from './comum.jsx';
 import { DialogoPagamento } from './acoes.jsx';
 
@@ -14,11 +14,28 @@ export default function Cobrancas() {
   const [erro, setErro] = useState(null);
   const [aviso, setAviso] = useState(null);
   const [pagando, setPagando] = useState(null); // { cobranca, assinatura }
+  const [asaas, setAsaas] = useState({});        // cobranca_id → dados do Asaas
+  const [enviando, setEnviando] = useState(null); // cobranca_id em envio (trava o botão)
 
   const carregar = useCallback(async () => {
     const r = await ler('fin_cobrancas');
     if (r.ok) setCobrancas(r.dados); else setErro(r.erro);
+    if (ASAAS_HABILITADO) {
+      const a = await ler('fin_cobrancas_integracao');
+      if (a.ok) setAsaas(Object.fromEntries(a.dados.map((x) => [x.cobranca_id, x])));
+    }
   }, []);
+
+  // Envia ao Asaas ou confere a situação lá. "Pronto" só depois da confirmação do servidor.
+  async function pedirAsaas(acao, c) {
+    if (enviando) return;
+    setErro(null); setAviso(null); setEnviando(c.cobranca_id);
+    const r = await acaoAsaas(acao, c.cobranca_id);
+    setEnviando(null);
+    if (r.ok) setAviso(acao === 'enviar_cobranca' ? `Cobrança de ${c.local_nome} está no Asaas. O link de pagamento está na lista.` : 'Situação conferida no Asaas.');
+    else setErro(r.erro);
+    carregar();
+  }
   useEffect(() => { carregar(); }, [carregar]);
 
   const lista = useMemo(() => (cobrancas || []).filter((c) =>
@@ -51,7 +68,7 @@ export default function Cobrancas() {
           <p className="fin-nota">{lista.length} {lista.length === 1 ? 'cobrança' : 'cobranças'} · total {reais(totalLista)}</p>
           <TabelaRolavel>
             <table className="fin-tabela">
-              <thead><tr><th>Estabelecimento</th><th>Vencimento</th><th>Valor</th><th>Situação</th><th>Pago em</th><th /></tr></thead>
+              <thead><tr><th>Estabelecimento</th><th>Vencimento</th><th>Valor</th><th>Situação</th><th>Pago em</th>{ASAAS_HABILITADO ? <th>Asaas</th> : null}<th /></tr></thead>
               <tbody>
                 {lista.map((c) => (
                   <tr key={c.cobranca_id}>
@@ -60,6 +77,23 @@ export default function Cobrancas() {
                     <td>{reais(c.valor_centavos)}</td>
                     <td><Etiqueta situacao={c.situacao} tipo="cobranca" /></td>
                     <td>{c.pago_em ? dataHoraBR(c.pago_em) : '—'}</td>
+                    {ASAAS_HABILITADO ? (
+                      <td>
+                        {/^https:\/\//.test(asaas[c.cobranca_id]?.link_pagamento || '') ? (
+                          <div className="fin-coluna" style={{ gap: 4 }}>
+                            <a href={asaas[c.cobranca_id].link_pagamento} target="_blank" rel="noopener noreferrer">Link de pagamento</a>
+                            <span className="fin-nota" style={{ margin: 0 }}>{SITUACOES_ASAAS[asaas[c.cobranca_id].asaas_status] || asaas[c.cobranca_id].asaas_status || '—'}</span>
+                            {c.situacao === 'pendente' || c.situacao === 'vencida'
+                              ? <button className="btn btn-contorno admin-btn-pequeno" disabled={enviando === c.cobranca_id} onClick={() => pedirAsaas('consultar_cobranca', c)}>{enviando === c.cobranca_id ? 'Conferindo…' : 'Conferir no Asaas'}</button> : null}
+                          </div>
+                        ) : c.situacao === 'pendente' || c.situacao === 'vencida' ? (
+                          <button className="btn btn-contorno admin-btn-pequeno" disabled={enviando === c.cobranca_id} onClick={() => pedirAsaas('enviar_cobranca', c)}>
+                            {enviando === c.cobranca_id ? 'Enviando…' : 'Enviar ao Asaas'}
+                          </button>
+                        ) : '—'}
+                        {asaas[c.cobranca_id]?.erro_integracao ? <div className="aviso aviso-erro" style={{ marginTop: 4 }}>{asaas[c.cobranca_id].erro_integracao}</div> : null}
+                      </td>
+                    ) : null}
                     <td>{c.situacao === 'pendente' || c.situacao === 'vencida'
                       ? <button className="btn btn-azul admin-btn-pequeno" onClick={() => abrirPagamento(c)}>Registrar pagamento</button> : null}</td>
                   </tr>
