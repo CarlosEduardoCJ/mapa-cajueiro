@@ -5,6 +5,9 @@ node_modules
 dist
 
 # Variáveis secretas ou locais: NUNCA enviar ao GitHub
+.env
+.env.*
+!.env.example
 .env.local
 .env*.local
 
