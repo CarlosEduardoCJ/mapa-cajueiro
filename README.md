@@ -88,6 +88,8 @@ Detalhes em `docs/assinaturas.md`, seção 15.
 - `scripts/teste-telas/` — testes das telas (simulador da API + Chrome automático).
 - `src/pages/admin/financeiro/` — telas do módulo Financeiro.
 - `docs/assinaturas.md` — sistema de assinaturas dos estabelecimentos.
+- `docs/asaas.md` e `docs/avisos.md` — integração com o Asaas e avisos por WhatsApp (em simulação).
+- `docs/auditoria-financeiro.md` — auditoria, custos, hospedagem e o que depende de aprovação; `docs/manual-operacao-financeiro.md` — rotina da equipe.
 - `docs/referencias/` — logo, protótipo aprovado e imagens de referência.
 
 Regras de trabalho e decisões do projeto estão em `CLAUDE.md`.

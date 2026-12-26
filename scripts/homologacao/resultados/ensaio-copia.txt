@@ -1,0 +1,12 @@
+Ensaio de cópia e restauração (2026-12-25T21:14Z)
+Tabelas do public: 32
+Original:   funcoes=78 politicas=47 gatilhos=46 rls_desligado=0
+Restaurado: funcoes=78 politicas=47 gatilhos=46 rls_desligado=0
+Avisos do pg_restore (esquemas da plataforma, como cron e privilégios do supabase_admin): 52
+  assinaturas|19|dc1f65918182dd849fa2f556c5340296
+  auditoria_financeira|132|7a7034728c985f9bfa775571fa30a86a
+  cobrancas|8|1ef0f63186d03dc0cd08a05d84c84471
+  eventos_integracao|6|4ce0c12ade1c4dad51be402c7083b39b
+  notificacoes|4|82fb84095e71c4ff7c1695d8e43a33f7
+  operacoes_financeiras|11|92b342ac8f1f4f3aea39ec283b643e29
+  pagamentos|6|1dd1992a99f4437f6ae41365df46b1d2

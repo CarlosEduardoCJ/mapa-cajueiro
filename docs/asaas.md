@@ -71,12 +71,14 @@ node scripts/homologacao/homologar.mjs           # banco zerado com todas as mig
 node scripts/homologacao/homologar-asaas.mjs     # Edge Functions + simulador + painel
 ```
 
+Cada bateria mexe no banco local. Para rodar `telas-homologacao.mjs`, rode `homologar.mjs` antes de novo (ele zera o banco).
+
 ## 6. O que falta e depende do responsável
 
 1. **Conta no Asaas Sandbox** (https://sandbox.asaas.com): é uma conta nova, em nome do responsável. Depois, gerar a **chave de API do Sandbox** e cadastrar o **webhook** apontando para a função `asaas-webhook` do projeto de **testes**, com um token forte.
 2. **Um projeto Supabase de testes no ar** (o projeto de testes continuava "restaurando" em 25/12), para publicar as Edge Functions e receber o webhook do Sandbox. O Supabase local não recebe avisos da internet.
 3. Com 1 e 2: `supabase secrets set ASAAS_AMBIENTE=sandbox ASAAS_API_KEY=... ASAAS_WEBHOOK_TOKEN=... ROTINA_TOKEN=... SITE_ORIGENS=...` no projeto de **testes**, `supabase functions deploy asaas-webhook --no-verify-jwt`, idem `asaas-rotina`, e `asaas-acoes` normal. Repetir os testes com o Sandbox (pagamento simulado pelo painel do Sandbox).
 4. Agendar a rotina (só no projeto de testes, por enquanto): pg_cron + pg_net chamando `asaas-rotina` 1 vez por dia com o cabeçalho `x-rotina-token`, ou um GitHub Actions.
-5. Antes de dinheiro real: conta da **empresa** titular no Asaas, taxas confirmadas (Pix, boleto), Política de Privacidade atualizada, hospedagem comercial (Vercel Hobby tem restrição de uso comercial) e aprovação.
+5. Antes de dinheiro real: conta do responsável (**pessoa física, CPF**, decisão de 26/12/2026) no Asaas, orientação de contador, taxas confirmadas (Pix, boleto), Política de Privacidade atualizada, hospedagem comercial (Vercel Hobby tem restrição de uso comercial) e aprovação.
 
 Pontos a confirmar no Sandbox (o simulador segue a documentação, mas não é o Asaas): o formato exato de `GET /payments/{id}` de uma cobrança apagada (o código espera `deleted: true`), o prefixo das chaves (`$aact_hmlg_` no Sandbox e `$aact_prod_` na produção), e se a conta permite `billingType: UNDEFINED`.

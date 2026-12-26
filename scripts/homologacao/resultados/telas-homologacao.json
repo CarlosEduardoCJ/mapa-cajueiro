@@ -1,7 +1,7 @@
 {
-  "data": "2026-12-25T20:36:50.395Z",
-  "passaram": 12,
-  "total": 12,
+  "data": "2026-12-25T21:12:48.076Z",
+  "passaram": 15,
+  "total": 15,
   "resultados": [
     {
       "passou": true,
@@ -61,6 +61,21 @@
     {
       "passou": true,
       "nome": "B12 editor sem o módulo financeiro não vê o menu Financeiro",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "B13-pt site público em pt: o local visível abre e o oculto mostra \"não encontrado\"",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "B13-en site público em en: o local visível abre e o oculto mostra \"não encontrado\"",
+      "detalhe": ""
+    },
+    {
+      "passou": true,
+      "nome": "B13-es site público em es: o local visível abre e o oculto mostra \"não encontrado\"",
       "detalhe": ""
     }
   ]

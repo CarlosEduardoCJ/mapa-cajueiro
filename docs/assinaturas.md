@@ -1,6 +1,6 @@
 # Assinaturas dos estabelecimentos
 
-> **Situação (25/12/2026):** Etapa 1 (base no banco) no PR #29 e Etapa 2 (painel financeiro) no PR #30, ambos em rascunho. **Nada aplicado na produção** (conferido só por leitura em 25/12: a estrutura da produção é idêntica à base de testes, 716 itens, sem nenhuma tabela financeira).
+> **Situação (25/12/2026):** Etapa 1 (base no banco) no PR #29, Etapa 2 (painel) no #30, Etapa 3 (Asaas) no #31, Etapa 4 (avisos) no #32 e Etapa 5 (auditoria, `docs/auditoria-financeiro.md`) no PR seguinte, todos em rascunho e um em cima do outro. **Nada aplicado na produção** (conferido só por leitura em 25/12: a estrutura da produção é idêntica à base de testes, 716 itens, sem nenhuma tabela financeira).
 > A cobrança está **desligada** por padrão. Enquanto ela estiver desligada, o site se comporta exatamente como antes.
 > **Homologação num Supabase completo e isolado: feita em 25/12/2026** (seção 15), com login de verdade (senha + código no celular), API, Storage e o Postgres do Supabase. Ela achou e corrigiu um defeito que o banco local não mostrava (seção 15.3).
 
@@ -14,7 +14,7 @@ O banco decide, **a cada leitura**, se um estabelecimento aparece no site, confe
 
 | Tema | Decisão |
 |---|---|
-| Titular dos recebimentos | Empresa própria do Mapa Cajueiro (formalização antes da operação real) |
+| Titular dos recebimentos | **O responsável (Carlos Eduardo), pessoa física, no CPF** (decisão de 26/12/2026, substitui a de 19/12, que era uma empresa própria). Antes do 1º pagamento real: orientação de contador (imposto e nota fiscal) e acordo por escrito com a equipe. Se um dia virar empresa, a conta do Asaas pode passar de CPF para CNPJ |
 | Cortesia de transição | 30 dias, a partir da **ativação comercial inicial** (uma vez só) |
 | Preço | Personalizado por estabelecimento, pelo painel |
 | Babau Tur | Estabelecimento comercial, sujeito à assinatura |

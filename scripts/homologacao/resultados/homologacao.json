@@ -1,5 +1,5 @@
 {
-  "data": "2026-12-25T21:00:54.516Z",
+  "data": "2026-12-25T21:14:31.149Z",
   "ambiente": "Supabase local completo (CLI + Docker): Postgres 17, GoTrue com TOTP, PostgREST, Storage",
   "migracoes_aplicadas": [
     "20261126000001_estrutura_perfis_permissoes.sql",
