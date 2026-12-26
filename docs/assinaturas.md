@@ -14,7 +14,7 @@ O banco decide, **a cada leitura**, se um estabelecimento aparece no site, confe
 
 | Tema | Decisão |
 |---|---|
-| Titular dos recebimentos | Empresa própria do Mapa Cajueiro (formalização antes da operação real) |
+| Titular dos recebimentos | **O responsável (Carlos Eduardo), pessoa física, no CPF** (decisão de 26/12/2026, substitui a de 19/12, que era uma empresa própria). Antes do 1º pagamento real: orientação de contador (imposto e nota fiscal) e acordo por escrito com a equipe. Se um dia virar empresa, a conta do Asaas pode passar de CPF para CNPJ |
 | Cortesia de transição | 30 dias, a partir da **ativação comercial inicial** (uma vez só) |
 | Preço | Personalizado por estabelecimento, pelo painel |
 | Babau Tur | Estabelecimento comercial, sujeito à assinatura |

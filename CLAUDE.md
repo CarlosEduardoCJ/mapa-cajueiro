@@ -1,6 +1,6 @@
 # MAPA CAJUEIRO — instruções para o Claude Code
 
-Leia este arquivo inteiro antes de escrever código. Ele resume o contexto do projeto e as decisões já tomadas (atualizado em 07/12/2026; seção 8.2 e hospedagem atualizadas em 19/12/2026). O documento antigo "contexto geral" (que falava em Lovable/Emergent) está **desatualizado**: vale este arquivo.
+Leia este arquivo inteiro antes de escrever código. Ele resume o contexto do projeto e as decisões já tomadas (atualizado em 07/12/2026; seção 8.2 e hospedagem atualizadas em 19/12/2026; titular dos recebimentos em 26/12/2026). O documento antigo "contexto geral" (que falava em Lovable/Emergent) está **desatualizado**: vale este arquivo.
 
 ---
 
@@ -223,6 +223,7 @@ Detalhes em `docs/assinaturas.md`. Resumo para não errar:
 - **Ativação × emergência:** `ativacao_comercial_inicial()` acontece uma vez só e é a única que dá cortesia; `desligar_cobranca()` / `religar_cobranca()` são o interruptor de emergência e não dão cortesia nova.
 - **A cobrança nunca muda o `status` editorial e nunca apaga dados.** Pagar não republica um local desativado pela equipe. Gratuidade é cortesia: pagamento de valor zero é recusado.
 - **Escrita financeira só pelas funções** (`registrar_pagamento`, `conceder_cortesia`, `definir_isencao`…). Elas exigem o módulo `financeiro` **e** o código do celular (`aal2`) e gravam em `auditoria_financeira`, que só recebe acréscimos e mascara dados pessoais. A chave de idempotência repetida com outros dados dá erro.
+- **Titular dos recebimentos (26/12/2026):** o responsável, **pessoa física (CPF)**, não uma empresa. Antes do 1º pagamento real: falar com um contador (imposto e nota fiscal) e combinar por escrito com a equipe. O sistema não muda: só a chave do Asaas vem dessa conta.
 - **Decisões aprovadas:** cortesia de transição de 30 dias a partir da ativação; preços personalizados por local; Babau Tur é comercial; isenção um a um, para pontos turísticos não comerciais e serviços públicos; destaques continuam separados; prazo de guarda dos registros financeiros a definir com contador.
 - **Testes:** `bash scripts/testar-banco-local.sh` num Postgres 17 local, com dados fictícios (136 + 43 do painel + 5 de concorrência + reversão), `bash scripts/testar-protecoes-do-script.sh` e `bash scripts/teste-telas/testar-telas.sh` (telas num Chrome automático contra um simulador da API no banco local; 41 testes). O script só aceita conexão deste computador e só apaga um `mapa_teste` que ele mesmo marcou. **Nunca testar no banco de produção.**
 - **Asaas (Etapa 3, branch `assinaturas-etapa-3`, 25/12/2026):** Edge Functions `asaas-webhook`, `asaas-acoes`, `asaas-rotina` e migração `20261226120000_assinaturas_asaas.sql` (não aplicada). Testado com um simulador; o Sandbox de verdade depende da conta e da chave do responsável. Detalhes e decisões em `docs/asaas.md`. Sem `ASAAS_AMBIENTE` vale o Sandbox; produção exige `ASAAS_PERMITIR_PRODUCAO=sim`.

@@ -2,7 +2,7 @@
 
 > **Não publicado.** Texto preparado pelo Claude em 25/12/2026 para revisão do Eduardo (e, se possível, de alguém com conhecimento jurídico). A página pública `/privacidade` (texto em `src/i18n/privacidade.js`, atualizada em 4/12/2026) **não foi alterada**. Só entra no site quando o módulo financeiro for ligado, com aprovação, e depois de traduzir para inglês e espanhol.
 >
-> Os trechos entre colchetes dependem de decisões que ainda não existem (empresa titular, CNPJ, prazos).
+> Os trechos entre colchetes dependem de decisões que ainda não existem (prazos). O titular já foi decidido em 26/12/2026: o responsável, Carlos Eduardo, pessoa física, que já é o controlador na política atual.
 
 ## Onde encaixa
 
@@ -55,7 +55,7 @@ O painel já registra a data, quem registrou e a forma da autorização (`fin_co
 
 ## Decisões que faltam
 
-1. Empresa titular (CNPJ) que aparece como responsável pelos dados.
+1. ~~Empresa titular (CNPJ) que aparece como responsável pelos dados.~~ Decidido em 26/12/2026: o controlador continua sendo Carlos Eduardo, pessoa física. Não citar CPF na política pública.
 2. Prazos de guarda (com contador).
 3. Se a Política de Privacidade passa a ter uma versão para o contrato de assinatura.
 4. Tradução para inglês e espanhol depois do texto aprovado.

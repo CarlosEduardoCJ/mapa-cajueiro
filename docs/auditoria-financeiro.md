@@ -98,7 +98,7 @@ Opções para decidir (nenhuma foi contratada ou migrada):
 5. Uma cobrança avulsa por ciclo, em vez da "assinatura" do Asaas.
 6. Liberar no primeiro de `CONFIRMED` ou `RECEIVED`, sempre depois de consultar a API.
 7. Hospedagem comercial (seção 5), preço dos planos, prazos de guarda e texto da privacidade.
-8. Formalização da empresa titular da conta de recebimento.
+8. ~~Formalização da empresa titular da conta de recebimento.~~ Decidido em 26/12/2026: o titular é o responsável, pessoa física (CPF). Falta: orientação de contador (imposto e nota fiscal) e acordo por escrito com a equipe.
 
 **Aprovações:**
 9. Mesclar os PRs na ordem (Etapa 1 → 5) e aplicar as migrações na produção, com cópia antes. A cobrança entra **desligada**: o site público não muda até a ativação.
