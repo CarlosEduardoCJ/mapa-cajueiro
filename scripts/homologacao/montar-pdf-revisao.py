@@ -27,11 +27,11 @@ linhas = [
  '',
  'São 6 telas no computador e as mesmas 6 no celular. Telas longas ocupam mais de uma página.',
  '',
- 'O que o Claude já notou (para você confirmar ou descartar):',
- '• no celular, a tabela de Cobranças é mais larga que a tela: a coluna do Asaas',
- '  e o botão "Registrar pagamento" só aparecem rolando para o lado;',
- '• no celular, o título "Painel do Mapa" quebra em três linhas no topo;',
- '• o subtítulo diz "pagamentos confirmados manualmente" mesmo com o Asaas ligado.',
+ 'Já corrigido antes de mandar (27/12), a partir das capturas de 26/12:',
+ '• no celular, as tabelas viram cartões, sem coluna escondida nem rolagem de lado;',
+ '• no celular, o título "Painel do Mapa" fica numa linha (em telas bem estreitas',
+ '  o logo some do topo para caber);',
+ '• o subtítulo agora diz "pagamentos pelo Asaas ou registrados pela equipe".',
 ]
 y = H-160
 for l in linhas: c.drawString(50, y, l); y -= 17

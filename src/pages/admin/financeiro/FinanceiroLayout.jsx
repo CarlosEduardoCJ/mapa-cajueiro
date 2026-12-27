@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet } from 'react-router-dom';
 import { useAuth } from '../../../lib/AuthContext.jsx';
 import { supabase } from '../../../lib/supabase.js';
-import { FINANCEIRO_HABILITADO } from '../../../lib/financeiro.js';
+import { ASAAS_HABILITADO, FINANCEIRO_HABILITADO } from '../../../lib/financeiro.js';
 
 const ABAS = [
   { to: '/admin/financeiro', rotulo: 'Resumo', fim: true },
@@ -58,7 +58,7 @@ export default function FinanceiroLayout() {
     <div className="fin-pagina">
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', gap: '4px 16px' }}>
         <h1 className="titulo-pacifico" style={{ fontSize: 34 }}>Financeiro</h1>
-        <span style={{ fontSize: 13, color: '#4A6380' }}>Assinaturas dos estabelecimentos · pagamentos confirmados manualmente</span>
+        <span style={{ fontSize: 13, color: '#4A6380' }}>Assinaturas dos estabelecimentos · {ASAAS_HABILITADO ? 'pagamentos pelo Asaas ou registrados pela equipe' : 'pagamentos confirmados manualmente'}</span>
       </div>
       <nav className="fin-abas" aria-label="Seções do Financeiro">
         {ABAS.map((a) => (

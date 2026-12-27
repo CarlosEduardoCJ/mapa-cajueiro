@@ -87,9 +87,22 @@ export function confirmado(valor, palavra = 'CONFIRMAR') {
   return String(valor || '').trim().toUpperCase() === palavra;
 }
 
-// Tabela simples que rola de lado no celular
+// Tabela do Financeiro. No computador é uma tabela normal; no celular (até 600 px)
+// cada linha vira um cartão, com o nome da coluna ao lado de cada valor (CSS em
+// global.css, .fin-tabela). Os nomes vêm do cabeçalho e são copiados para cada
+// célula em data-rotulo depois de cada desenho da tela.
 export function TabelaRolavel({ children }) {
-  return <div className="fin-tabela-rolavel">{children}</div>;
+  const caixa = useRef(null);
+  useEffect(() => {
+    if (!caixa.current) return;
+    for (const tabela of caixa.current.querySelectorAll('table')) {
+      const rotulos = [...tabela.querySelectorAll('thead th')].map((th) => th.textContent.trim());
+      for (const linha of tabela.querySelectorAll('tbody tr')) {
+        [...linha.children].forEach((celula, i) => { celula.dataset.rotulo = rotulos[i] || ''; });
+      }
+    }
+  });
+  return <div className="fin-tabela-rolavel" ref={caixa}>{children}</div>;
 }
 
 export function Carregando() {

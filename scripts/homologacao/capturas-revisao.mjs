@@ -105,6 +105,9 @@ try {
       await p.waitForTimeout(1500);
       const arquivo = path.join(CAPTURAS, `${quem}-${String(i + 1).padStart(2, '0')}.png`);
       await p.screenshot({ path: arquivo, fullPage: true });
+      const largura = await p.evaluate(() => ({ pagina: document.documentElement.scrollWidth, tela: window.innerWidth, topo: document.querySelector('.admin-topo')?.getBoundingClientRect().height || 0 }));
+      if (largura.pagina > largura.tela) console.log(`atenção: ${quem} ${titulo} passa da largura da tela (${largura.pagina} > ${largura.tela})`);
+      if (quem === 'celular' && largura.topo > 80) console.log(`atenção: ${quem} ${titulo} o topo do painel ficou alto (${Math.round(largura.topo)} px)`);
       const texto = await p.locator('body').innerText().catch(() => '');
       if (/Erro|não foi possível/i.test(texto.slice(0, 4000))) console.log(`atenção: ${quem} ${titulo} mostra uma mensagem de erro`);
       feitas.push({ quem, titulo, explicacao, arquivo });
